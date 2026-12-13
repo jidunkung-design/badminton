@@ -1,8 +1,8 @@
 <!DOCTYPE html>
-<!-- Badminton Match · v2.6.0 · 2026-12-13 -->
+<!-- Badminton Match · v2.8.0 · 2026-12-13 -->
 <html lang="th">
 <head>
-<meta name="app-version" content="2.6.0">
+<meta name="app-version" content="2.8.0">
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#ffffff">
@@ -1543,9 +1543,10 @@
         <div class="sel-avatar"><span id="sub-in-avatar"></span><select class="select" id="sub-in-select" onchange="refreshSubAvatars()"></select></div>
       </div>
     </div>
+    <div class="note-box" id="sub-swap-hint" style="display:none;margin:10px 0 0;"><i data-icon="info"></i><span>สลับคู่<b>เฉพาะตานี้</b> · ตาถัดไปกลับเป็นคู่เดิม</span></div>
     <div class="modal-btns">
       <button class="btn btn-outline" onclick="closeModal('modal-sub')">ยกเลิก</button>
-      <button class="btn btn-lime" onclick="confirmSub()">ยืนยันเปลี่ยนตัว</button>
+      <button class="btn btn-lime" id="sub-confirm-btn" onclick="confirmSub()">ยืนยันเปลี่ยนตัว</button>
     </div>
   </div>
 </div>
@@ -1680,7 +1681,7 @@
 <div class="modal-overlay" id="modal-rr-swap">
   <div class="modal">
     <div class="modal-head">
-      <div class="modal-title">แลกคู่ Round Robin</div>
+      <div class="modal-title">แลกคู่ตลอดเกม (Round Robin)</div>
       <button class="modal-close" onclick="closeModal('modal-rr-swap')" aria-label="ปิด"><i data-icon="x"></i></button>
     </div>
     <div id="rr-swap-body"></div>
@@ -2810,7 +2811,7 @@ function doRandomize(avoid) {
     state.rrNext = null;
     state.rrNextSkip = '';
     state.rrTeams = teams;
-    state.rrStartedAt = new Date().toISOString(); // games before this count as "เคยคู่กัน"
+    state.rrStartedAt = new Date().toISOString(); // games earlier today count as "วันนี้คู่กันแล้ว"
     state.rrRounds = rounds;
     state.rrRoundIdx = 0;
     state.rrRoundQueue = rrRoundQueue;
@@ -3028,8 +3029,8 @@ function renderMatchPage() {
       </div>
       <div class="progress-bar"><div class="progress-fill" style="width:${pct}%"></div></div>
       <div style="margin-top:10px;display:flex;flex-wrap:wrap;gap:6px;">
-        ${state.rrTeams.map((teamIds, ti) => { const n = rrTimesTogether(teamIds); return `<span class="chip${n ? ' chip-warn' : ''}"><b>ทีม ${ti + 1}</b>&nbsp;${teamIds.map(id => escHtml(getPlayerName(id))).join(' & ')}${n ? ` · เคยคู่กัน ${n}` : ''}</span>`; }).join('')}
-        ${state.rrTeams.some(t => t.length === 2) ? `<button class="btn btn-outline btn-sm rr-swap-btn" onclick="openRRSwap()">${icon('swap')}แลกคู่</button>` : ''}
+        ${state.rrTeams.map((teamIds, ti) => { const n = rrTimesTogether(teamIds); return `<span class="chip${n ? ' chip-warn' : ''}"><b>ทีม ${ti + 1}</b>&nbsp;${teamIds.map(id => escHtml(getPlayerName(id))).join(' & ')}${n ? ` · วันนี้คู่กันแล้ว ${n} เกม` : ''}</span>`; }).join('')}
+        ${state.rrTeams.some(t => t.length === 2) ? `<button class="btn btn-outline btn-sm rr-swap-btn" onclick="openRRSwap()">${icon('swap')}แลกคู่ตลอดเกม</button>` : ''}
       </div>
     </div>`;
   }
@@ -3062,7 +3063,7 @@ function renderMatchPage() {
         <div class="team-grid">${teamBox(teamA, 'ทีม A', isWinA)}<div class="vs">VS</div>${teamBox(teamB, 'ทีม B', isWinB)}</div>`;
 
     if (m.substitutions && m.substitutions.length) {
-      html += `<div class="court-note">${icon('swap')} เปลี่ยนตัว: ${m.substitutions.map(s => `${escHtml(s.outName)} ➜ ${escHtml(s.inName)}`).join(' · ')}</div>`;
+      html += `<div class="court-note">${icon('swap')} ${subsText(m.substitutions)}</div>`;
     }
 
     if (!m.done) {
@@ -3330,6 +3331,14 @@ async function undoMatchResult(matchIdx) {
 // Feature 2: mid-match player substitution ("ยืมผู้เล่น")
 let subContext = { matchIdx: null };
 
+function subsText(list) {
+  const swaps = list.filter(x => x.type === 'swap'), subs = list.filter(x => x.type !== 'swap');
+  return [
+    subs.length ? 'เปลี่ยนตัว: ' + subs.map(x => `${escHtml(x.outName)} ➜ ${escHtml(x.inName)}`).join(' · ') : '',
+    swaps.length ? 'สลับคู่ตานี้: ' + swaps.map(x => `${escHtml(x.outName)} ⇄ ${escHtml(x.inName)}`).join(' · ') : '',
+  ].filter(Boolean).join(' · ');
+}
+
 function openSubModal(matchIdx) {
   const m = state.currentMatches[matchIdx];
   if (!m || m.done) return;
@@ -3365,9 +3374,15 @@ function refreshSubInOptions() {
   }
   const available = state.players.filter(p => state.activePlayers.has(p.id) && !busy.has(p.id))
     .sort((a, b) => queued.has(a.id) - queued.has(b.id));
-  inSel.innerHTML = available.length
-    ? available.map(p => `<option value="${p.id}">${escHtml(p.name)} · ${p.skill}.0${queued.has(p.id) ? ' (รอคิวแมทช์ถัดไป)' : ''}</option>`).join('')
-    : `<option value="">— ไม่มีคนว่าง —</option>`;
+  // Same court, other team: swap places for this game only (doubles — in singles it's just changing ends)
+  const m = state.currentMatches[subContext.matchIdx];
+  const [outTeam] = (document.getElementById('sub-out-select').value || '').split('|');
+  const other = m && (m.teams[0].length > 1) ? (m.teams[outTeam === '1' ? 0 : 1] || []) : [];
+  const freeOpts = available.map(p => `<option value="${p.id}">${escHtml(p.name)} · ${p.skill}.0${queued.has(p.id) ? ' (รอคิวแมทช์ถัดไป)' : ''}</option>`).join('');
+  const swapOpts = other.map(id => `<option value="swap:${id}">⇄ ${escHtml(getPlayerName(id))}</option>`).join('');
+  inSel.innerHTML = (freeOpts ? `<optgroup label="คนว่าง · เปลี่ยนตัว">${freeOpts}</optgroup>` : '')
+    + (swapOpts ? `<optgroup label="ในสนามนี้ · สลับคู่เฉพาะตานี้">${swapOpts}</optgroup>` : '')
+    || `<option value="">— ไม่มีคนว่าง —</option>`;
   refreshSubAvatars();
 }
 
@@ -3382,6 +3397,24 @@ function confirmSub() {
   const inId = inSel.value;
   if (!inId) { notify('ไม่มีคนว่างให้เปลี่ยนตัวตอนนี้'); return; }
   if (inId === outId) { closeModal('modal-sub'); return; }
+
+  // Swap two players on this court between team A and B — this game only.
+  // Teams are cloned, so Round Robin rosters (state.rrTeams) stay as they are.
+  if (inId.startsWith('swap:')) {
+    const otherId = inId.slice(5);
+    const oi = 1 - teamIdx;
+    const a = m.teams[teamIdx].indexOf(outId), b = m.teams[oi].indexOf(otherId);
+    if (a === -1 || b === -1) return;
+    m.teams = [[...m.teams[0]], [...m.teams[1]]];
+    m.teams[teamIdx][a] = otherId;
+    m.teams[oi][b] = outId;
+    if (!m.substitutions) m.substitutions = [];
+    m.substitutions.push({ type: 'swap', outId, inId: otherId, outName: getPlayerName(outId), inName: getPlayerName(otherId), court: m.court });
+    save();
+    closeModal('modal-sub');
+    renderMatchPage();
+    return;
+  }
 
   const slot = m.teams[teamIdx].indexOf(outId);
   if (slot === -1) return;
@@ -4663,7 +4696,7 @@ function renderMatchHistory() {
         ${teamCol(second, secondWon)}
         <button class="hist-edit" onclick="openEditHistoryModal('${h.id}')">${icon('pencil')}แก้ไขผล</button>
       </div>
-      ${(h.substitutions && h.substitutions.length) ? `<div class="hist-sub">เปลี่ยนตัว: ${h.substitutions.map(s => `${escHtml(s.outName)} ➜ ${escHtml(s.inName)}`).join(' · ')}</div>` : ''}
+      ${(h.substitutions && h.substitutions.length) ? `<div class="hist-sub">${subsText(h.substitutions)}</div>` : ''}
     </div>`;
   }).join('');
 }
@@ -6123,8 +6156,14 @@ function changeCourts(delta) {
 function refreshSubAvatars() {
   const outVal = document.getElementById('sub-out-select').value || '';
   const [teamIdx, outId] = outVal.split('|');
-  const inId = document.getElementById('sub-in-select').value;
+  const inVal = document.getElementById('sub-in-select').value;
+  const isSwap = inVal.startsWith('swap:');
+  const inId = isSwap ? inVal.slice(5) : inVal;
   const m = state.currentMatches[subContext.matchIdx];
+  const hint = document.getElementById('sub-swap-hint');
+  if (hint) hint.style.display = isSwap ? '' : 'none';
+  const btn = document.getElementById('sub-confirm-btn');
+  if (btn) btn.textContent = isSwap ? 'ยืนยันสลับคู่' : 'ยืนยันเปลี่ยนตัว';
   document.getElementById('sub-context').textContent = `สนาม ${m ? m.court : ''}   ทีม ${teamIdx === '1' ? 'B' : 'A'}`;
   const find = id => state.players.find(p => p.id === id);
   document.getElementById('sub-out-avatar').innerHTML = renderTierAvatar(find(outId), 30);
@@ -6397,12 +6436,15 @@ function openRankRules() {
 // match still to be played follows the new teams; recorded games stay as played.
 let rrSwapPick = null;
 
-// How many times these two were partners before this Round Robin started
+// How many games these two played as partners TODAY, before this Round Robin started
+// (earlier days don't count — the warning is only about pairs that just played together)
 function rrTimesTogether(team) {
   if (!team || team.length !== 2) return 0;
   const [a, b] = team;
   const before = state.rrStartedAt || '';
-  return allGames().filter(m => (!before || !m.date || m.date < before) &&
+  const today = toDateInput(new Date());
+  return allGames().filter(m => m.date && toDateInput(new Date(m.date)) === today &&
+    (!before || m.date < before) &&
     m.teams.some(t => t.includes(a) && t.includes(b))).length;
 }
 
@@ -6416,6 +6458,7 @@ function renderRRSwap() {
   const el = document.getElementById('rr-swap-body');
   const played = state.rrDoneMatches || 0;
   el.innerHTML = `
+    <div class="tiny" style="margin:-6px 0 8px;">เปลี่ยนทีมถาวรทุกแมทช์ที่เหลือใน RR นี้ · ถ้าอยากสลับแค่ตาเดียว ใช้ปุ่ม "เปลี่ยนตัว" ในสนาม</div>
     <p class="live-p">${rrSwapPick ? `เลือก <b>${escHtml(getPlayerName(rrSwapPick))}</b> แล้ว · แตะผู้เล่นในทีมอื่นเพื่อสลับกัน` : 'แตะผู้เล่นคนแรก แล้วแตะผู้เล่นในทีมอื่นเพื่อสลับกัน'}</p>
     ${played ? `<div class="warn-note" style="margin-bottom:10px;">บันทึกผลไปแล้ว ${played} แมทช์ · แมทช์ที่บันทึกแล้วไม่เปลี่ยน มีผลกับแมทช์ที่เหลือ</div>` : ''}
     <div class="rr-swap-list">
@@ -6423,7 +6466,7 @@ function renderRRSwap() {
         const n = rrTimesTogether(team);
         const locked = isLockedTeam(team);
         return `<div class="rr-swap-team${n ? ' warn' : ''}">
-          <div class="rst-head"><b>ทีม ${ti + 1}</b>${locked ? '<span class="rst-tag">🔒 ล็อกคู่</span>' : n ? `<span class="rst-tag warn">เคยคู่กัน ${n} ครั้ง</span>` : ''}</div>
+          <div class="rst-head"><b>ทีม ${ti + 1}</b>${locked ? '<span class="rst-tag">🔒 ล็อกคู่</span>' : n ? `<span class="rst-tag warn">วันนี้คู่กันแล้ว ${n} เกม</span>` : ''}</div>
           <div class="rst-players">${team.map(pid => `<button class="rst-player${rrSwapPick === pid ? ' picked' : ''}" ${locked ? 'disabled' : ''} onclick="pickRRSwap('${pid}')">${renderTierAvatar(state.players.find(p => p.id === pid) || { name: getPlayerName(pid), skill: 0 }, 26)}<span>${escHtml(getPlayerName(pid))}</span></button>`).join('')}</div>
         </div>`;
       }).join('')}
@@ -6477,9 +6520,21 @@ function swapRRPlayers(a, b) {
 // Bump with every update:  major.minor.patch
 //   patch (2.1.0 → 2.1.1) small fix or tweak · minor (2.1 → 2.2) new feature · major = big rework
 // Add a line to CHANGELOG at the same time (newest first).
-const APP_VERSION = '2.6.0';
+const APP_VERSION = '2.8.0';
 const APP_BUILD_DATE = '2026-12-13';
 const CHANGELOG = [
+  { v: '2.8.0', d: '2026-12-13', items: [
+    'หน้าดูคิวและหน้าดูอันดับ: รูปโปรไฟล์คมชัดขึ้น (192px) ส่งแยกทีละรูปครั้งเดียว ไม่ทำให้ข้อมูลคิวหนักขึ้น',
+    'รูปเล็กยังขึ้นก่อนทันที แล้วเปลี่ยนเป็นรูปชัดเมื่อโหลดเสร็จ · ไม่ต้องแก้ Rules ใน Firebase',
+  ] },
+  { v: '2.7.1', d: '2026-12-13', items: [
+    'ป้ายเตือนคู่ซ้ำใน Round Robin นับเฉพาะเกมวันนี้ ขึ้นเป็น "วันนี้คู่กันแล้ว X เกม" (วันก่อนๆ ไม่นับ)',
+  ] },
+  { v: '2.7.0', d: '2026-12-13', items: [
+    'เปลี่ยนตัว: เลือกคนอีกทีมในสนามเดียวกัน เพื่อสลับคู่เฉพาะตานี้ (ประเภทคู่) · ตาถัดไปกลับเป็นคู่เดิม',
+    'Round Robin: ปุ่ม "แลกคู่" เปลี่ยนชื่อเป็น "แลกคู่ตลอดเกม" (เปลี่ยนทีมถาวรทุกแมทช์ที่เหลือ)',
+    'ประวัติแยกแสดง "เปลี่ยนตัว" และ "สลับคู่ตานี้"',
+  ] },
   { v: '2.6.0', d: '2026-12-13', items: [
     'ลบแมทช์ออกจากประวัติได้ (ประวัติการแข่งขัน › แก้ไขผล › ลบแมทช์นี้) · สถิติ อันดับ ELO คู่หู/คู่ปรับ หักออกให้',
     'ลบแมทช์ Round Robin: คู่นั้นกลับไปรอเล่นใหม่ · ลบแมทช์ที่ยังโชว์บนสนาม: สนามนั้นกลับเป็นกำลังแข่ง',
@@ -6686,6 +6741,68 @@ function liveThumb(p) {
   return null;
 }
 
+
+// ---- Sharp profile pictures for the viewer pages ----
+// The small inline thumbnails above keep every update light. Next to them each
+// photo is also sent ONCE as a sharper picture, stored on its own under
+// live/<room>p<hash>. The viewer swaps it in when it arrives. Same database
+// rules as before (a path of 16+ characters, holding { d: text, t: number }).
+const LIVE_HD = 192;
+const liveHdPics = new Map();  // playerId → { key, url, hash } (url null while being made)
+const liveHdSent = new Set();  // `${room}p${hash}` already uploaded this session
+
+function liveHdPic(p) {
+  if (!p || !p.photo) return null;
+  const key = p.photo.length + ':' + p.photo.slice(-32);
+  const hit = liveHdPics.get(p.id);
+  if (hit && hit.key === key) return hit.url ? hit : null;
+  liveHdPics.set(p.id, { key, url: null, hash: '' });
+  const img = new Image();
+  img.onload = () => {
+    try {
+      const c = document.createElement('canvas');
+      const side = Math.min(img.width, img.height);
+      const size = Math.min(LIVE_HD, side);
+      c.width = c.height = size;
+      c.getContext('2d').drawImage(img, (img.width - side) / 2, (img.height - side) / 2, side, side, 0, 0, size, size);
+      let url = c.toDataURL('image/jpeg', 0.85);
+      if (url.length > 45000) url = c.toDataURL('image/jpeg', 0.65);
+      if (url.length > 45000) return; // too large even so: the small picture stays
+      liveHdPics.set(p.id, { key, url, hash: sha256Hex(url).slice(0, 12) });
+      livePublishSoon(300);
+      statsPublishSoon(600);
+    } catch (e) {}
+  };
+  img.src = p.photo;
+  return null;
+}
+
+// Map name → picture hash for players whose sharp picture is uploaded to this room;
+// uploads the missing ones (the next publish then lists them).
+function liveHdMap(room, cfg, playerIds) {
+  const map = {};
+  playerIds.forEach(id => {
+    const p = state.players.find(x => x.id === id);
+    const hd = liveHdPic(p);
+    if (!hd) return;
+    const k = room + 'p' + hd.hash;
+    if (liveHdSent.has(k)) { map[getPlayerName(id)] = hd.hash; return; }
+    liveHdSent.add(k);
+    fetch(`https://${cfg.db}/live/${k}.json`, { method: 'PUT', body: JSON.stringify({ d: hd.url, t: Date.now() }) })
+      .then(r => { if (!r.ok) throw 0; livePublishSoon(400); statsPublishSoon(800); })
+      .catch(() => { liveHdSent.delete(k); });
+  });
+  return map;
+}
+
+// Remove this room's sharp pictures (when sharing stops or the link changes)
+function liveHdClear(cfg, room) {
+  [...liveHdSent].filter(k => k.startsWith(room + 'p')).forEach(k => {
+    liveHdSent.delete(k);
+    fetch(`https://${cfg.db}/live/${k}.json`, { method: 'DELETE' }).catch(() => {});
+  });
+}
+
 // What viewers get to see: courts in play and the waiting order
 function buildLiveSnapshot() {
   const ms = state.currentMatches || [];
@@ -6736,6 +6853,11 @@ function liveSnapshotString() {
     size += add;
   }));
   if (Object.keys(av).length) snap.av = av;
+  const cfg = liveCfg();
+  if (cfg.on && cfg.room) {
+    const hd = liveHdMap(cfg.room, cfg, [...new Set(ms.flatMap(m => [...m.teams[0], ...m.teams[1]]))]);
+    if (Object.keys(hd).length) snap.hd = hd;
+  }
   return JSON.stringify(snap);
 }
 
@@ -6868,6 +6990,7 @@ async function setLiveOn(on) {
     localStorage.setItem(LIVE_KEYS.on, '0');
     clearTimeout(liveTimer);
     try { await fetch(liveEndpoint(cfg), { method: 'DELETE' }); } catch (e) {}
+    liveHdClear(cfg, cfg.room);
     liveLastSent = '';
     refreshLiveUi();
     renderLiveModal();
@@ -6879,6 +7002,7 @@ async function rotateLiveRoom() {
   if (!(await askConfirm('สร้างลิงก์ใหม่?\nลิงก์และ QR เดิมจะใช้ไม่ได้ ต้องส่งลิงก์ใหม่ให้กลุ่มอีกครั้ง', { okText: 'สร้างลิงก์ใหม่' }))) return;
   const cfg = liveCfg();
   try { await fetch(liveEndpoint(cfg), { method: 'DELETE' }); } catch (e) {}
+  liveHdClear(cfg, cfg.room);
   localStorage.setItem(LIVE_KEYS.room, newRoomId());
   liveLastSent = '';
   renderLiveModal();
@@ -6953,6 +7077,12 @@ function statsSnapshotString() {
     size += add;
   });
   if (Object.keys(av).length) snap.av = av;
+  const cfg = statsCfg();
+  if (cfg.on && cfg.room) {
+    const ids = snap.players.map(x => (state.players.find(pp => pp.name === x.n) || {}).id).filter(Boolean);
+    const hd = liveHdMap(cfg.room, cfg, ids);
+    if (Object.keys(hd).length) snap.hd = hd;
+  }
   return JSON.stringify(snap);
 }
 
@@ -7049,6 +7179,7 @@ async function setStatsOn(on) {
     localStorage.setItem(STATS_KEYS.on, '0');
     clearTimeout(statsTimer);
     try { await fetch(liveEndpoint(cfg), { method: 'DELETE' }); } catch (e) {}
+    liveHdClear(cfg, cfg.room);
     statsLastSent = '';
     renderStatsShareModal();
   }
@@ -7057,6 +7188,7 @@ async function setStatsOn(on) {
 async function rotateStatsRoom() {
   if (!(await askConfirm('สร้างลิงก์ใหม่?\nลิงก์และ QR เดิมจะใช้ไม่ได้ ต้องส่งลิงก์ใหม่ให้กลุ่มอีกครั้ง', { okText: 'สร้างลิงก์ใหม่' }))) return;
   try { await fetch(liveEndpoint(statsCfg()), { method: 'DELETE' }); } catch (e) {}
+  liveHdClear(statsCfg(), statsCfg().room);
   localStorage.setItem(STATS_KEYS.room, newRoomId());
   statsLastSent = '';
   renderStatsShareModal();
@@ -7094,6 +7226,27 @@ function startWatchMode() {
   watchConnect();
   setInterval(renderWatch, 30000); // keep "x นาทีที่แล้ว" fresh
   document.addEventListener('visibilitychange', () => { if (!document.hidden) watchFetch(); });
+}
+
+
+// ---- Viewer: sharp pictures (fetched once each, shown in place of the small ones) ----
+const watchHd = new Map(); // hash → data URL ('' while loading or if unusable)
+function watchHdUrl(d, name) {
+  const h = d && d.hd && d.hd[name];
+  if (typeof h !== 'string' || !/^[0-9a-f]{12}$/.test(h)) return null;
+  if (watchHd.has(h)) return watchHd.get(h) || null;
+  watchHd.set(h, '');
+  fetch(`https://${WATCH.db}/live/${WATCH.room}p${h}.json`, { cache: 'force-cache' })
+    .then(r => (r.ok ? r.json() : null))
+    .then(v => {
+      const u = v && v.d;
+      if (typeof u === 'string' && u.length < 50000 && /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(u)) {
+        watchHd.set(h, u);
+        renderWatch();
+      }
+    })
+    .catch(() => { watchHd.delete(h); });
+  return null;
 }
 
 function watchUrl() {
@@ -7294,8 +7447,8 @@ function renderWatch() {
   // Only small inline jpeg/png/webp pictures are shown — never an outside address
   const avOk = u => typeof u === 'string' && u.length < 20000 && /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(u);
   const avatar = n => {
-    const u = (d.av || {})[n];
-    if (avOk(u)) return `<span class="wp-av"><img src="${u}" alt=""></span>`;
+    const u = watchHdUrl(d, n) || (d.av || {})[n];
+    if (avOk(u) || (u && u === watchHd.get((d.hd || {})[n]))) return `<span class="wp-av"><img src="${u}" alt=""></span>`;
     let h = 0;
     for (const ch of String(n)) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
     const [bg, fg] = AVATAR_COLORS[h % AVATAR_COLORS.length];
@@ -7400,7 +7553,7 @@ function renderWatchStats(el, head) {
   const inWhen = { all: '', year: 'ในปีนี้', month: 'ในเดือนนี้' }[wsPeriod];
   const min = normRule(d.min && d.min[wsPeriod], RANK_MIN[wsPeriod]);
   const avOk = u => typeof u === 'string' && u.length < 20000 && /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(u);
-  const avatarOf = n => size => renderTierAvatar({ name: n, photo: avOk((d.av || {})[n]) ? d.av[n] : null }, size);
+  const avatarOf = n => size => renderTierAvatar({ name: n, photo: watchHdUrl(d, n) || (avOk((d.av || {})[n]) ? d.av[n] : null) }, size);
   const rows = list.map(x => {
     const src = wsPeriod === 'month' ? x.mo : x.yr;
     const pp = part ? (periodOk[wsPeriod] && Array.isArray(src) ? src : [0, 0, 1000]) : [x.w, x.l, x.e];
