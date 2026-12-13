@@ -1,8 +1,8 @@
 <!DOCTYPE html>
-<!-- Badminton Match · v2.2.0 · 2026-11-29 -->
+<!-- Badminton Match · v2.5.0 · 2026-12-08 -->
 <html lang="th">
 <head>
-<meta name="app-version" content="2.2.0">
+<meta name="app-version" content="2.5.0">
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#ffffff">
@@ -603,6 +603,7 @@
   .mv-main { flex: 1; min-width: 0; }
   .mv-main b { display: block; font-size: 13px; font-weight: 500; }
   .mv-main span { display: block; font-size: 11px; color: var(--text2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .mv-main span.mv-price { color: var(--green); font-weight: 600; }
   .mv-date { font-size: 11px; color: var(--text2); text-align: right; flex-shrink: 0; }
   .month-nav { display: flex; align-items: center; gap: 8px; margin-bottom: 12px; }
   .month-nav button { width: 40px; height: 40px; border-radius: 10px; border: 1px solid var(--border); background: var(--surface); cursor: pointer; display: flex; align-items: center; justify-content: center; font-size: 18px; }
@@ -1018,6 +1019,37 @@
   /* RR partner swap */
   .chip.chip-warn { background: var(--gold-soft); }
   .rr-swap-btn { margin-left: auto; }
+  /* Round robin: schedule card + court picker */
+  .rr-sec { display: block; font-size: 12px; font-weight: 600; color: var(--text2); margin: 12px 0 2px; }
+  .rr-sec-btn { width: 100%; text-align: left; background: none; border: none; padding: 6px 0; cursor: pointer; font-family: inherit; }
+  .rr-busy { display: block; color: #b26a00; font-size: 11px; margin-top: 2px; }
+  .rr-row-busy { padding-left: 0; }
+  .rr-row-free .list-idx { color: #13254a; font-weight: 700; }
+  .rr-on { display: inline-flex; align-items: center; gap: 4px; background: #ffe2b0; color: #7a4300; font-weight: 600; border-radius: 6px; padding: 1px 6px; }
+  .rr-next-card { border: 1.5px dashed var(--lime-border); background: var(--lime-soft); }
+  .rr-next-card .card-title { display: flex; align-items: center; gap: 6px; }
+  .rr-tag { display: inline-block; font-size: 10px; font-weight: 700; background: #e6e8ec; color: #3d4350; border-radius: 5px; padding: 1px 6px; margin-left: 4px; vertical-align: middle; }
+  .card-title .rr-tag { margin: 0 4px 0 0; }
+  .rr-tag.next { background: var(--lime); color: #3a4a00; }
+  .court-card.rr-court-next { box-shadow: 0 0 0 2px var(--lime-border); }
+  .rr-offer { background: var(--lime-soft); border: 1.5px dashed var(--lime-border); border-radius: 12px; padding: 10px 12px; }
+  .rr-offer-q { display: flex; align-items: center; gap: 6px; font-size: 13px; margin-bottom: 4px; }
+  .rr-offer-btns { display: flex; gap: 8px; margin-top: 10px; }
+  .rr-offer-btns .btn:first-child { flex: 1; }
+  .rr-ready { font-size: 10px; font-weight: 700; background: #d9f5e3; color: #1d7a44; border-radius: 5px; padding: 1px 6px; white-space: nowrap; }
+  .rr-owe { font-size: 10px; font-weight: 600; background: #eef0f3; color: #6b7280; border-radius: 5px; padding: 1px 6px; white-space: nowrap; }
+  .note-box.rr-wait-warn { background: #fff1d6; color: #7a4300; }
+  .note-box.rr-wait-warn svg { color: #d98200; flex-shrink: 0; }
+  .rr-on small { font-size: 10px; font-weight: 600; background: #f0a020; color: #fff; border-radius: 4px; padding: 0 4px; }
+  .rr-win { font-weight: 600; }
+  .rr-court-tag { font-size: 11px; font-weight: 600; background: var(--lime, #d8f26a); color: #13254a; border-radius: 6px; padding: 2px 6px; flex-shrink: 0; }
+  .rr-order-btns { display: flex; gap: 4px; flex-shrink: 0; }
+  .rr-ord { width: 32px; height: 32px; border: 1px solid var(--border); background: var(--surface); border-radius: 8px; cursor: pointer; display: flex; align-items: center; justify-content: center; font-size: 15px; color: inherit; padding: 0; }
+  .rr-ord .ic { width: 15px; height: 15px; }
+  .rr-ord:disabled { opacity: 0.3; cursor: default; }
+  .rr-pick-row { display: flex; align-items: center; gap: 8px; width: 100%; text-align: left; padding: 12px 10px; margin-bottom: 6px; border: 1px solid var(--border); background: var(--surface); border-radius: 10px; cursor: pointer; font-family: inherit; font-size: 14px; color: inherit; }
+  .rr-pick-row:hover { background: var(--surface2); }
+  .rr-pick-vs { flex: 1; min-width: 0; line-height: 1.5; }
   .rr-swap-list { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
   .rr-swap-team { border: 1px solid var(--border); border-radius: 12px; padding: 8px; }
   .rr-swap-team.warn { border-color: var(--gold); background: var(--gold-soft); }
@@ -1300,6 +1332,17 @@
           <div class="input-suffix"><input class="input" id="si-balls" type="number" min="0" inputmode="numeric" placeholder="0" oninput="updateStockEntryPreview()"><span>ลูก</span></div>
         </div>
         <div class="tiny" id="si-preview" style="margin:6px 0 12px;font-size:12px;"></div>
+        <div class="form-group" id="si-price-group">
+          <label class="form-label">ราคาซื้อครั้งนี้ <small>(ราคาแต่ละรอบไม่เท่ากันได้)</small></label>
+          <div class="form-row">
+            <div class="input-suffix"><input class="input" id="si-price" type="number" min="0" step="0.01" inputmode="decimal" placeholder="ไม่ทราบราคา" oninput="updateStockEntryPreview()"><span>บาท</span></div>
+            <select class="select" id="si-price-unit" onchange="updateStockEntryPreview()">
+              <option value="tube">ต่อหลอด</option>
+              <option value="total">รวมทั้งบิล</option>
+            </select>
+          </div>
+          <div class="tiny" id="si-price-preview" style="margin-top:4px;font-size:12px;"></div>
+        </div>
         <div class="form-group">
           <label class="form-label">หมายเหตุ <small>(ถ้ามี)</small></label>
           <input class="input" id="stock-entry-note" maxlength="60" placeholder="เช่น ซื้อเพิ่ม, ได้รับจากสปอนเซอร์">
@@ -1533,7 +1576,7 @@
         <div class="input-suffix"><input class="input" id="input-product-pertube" type="number" min="1" max="99" inputmode="numeric" value="12" oninput="updateProductPricePreview()"><span>ลูก</span></div>
       </div>
       <div class="form-group">
-        <label class="form-label">ราคาซื้อต่อหลอด</label>
+        <label class="form-label" id="product-price-label">ราคาซื้อต่อหลอด</label>
         <div class="input-suffix"><input class="input" id="input-product-price" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0" oninput="updateProductPricePreview()"><span>บาท</span></div>
       </div>
     </div>
@@ -1663,6 +1706,17 @@
     </div>
     <div id="rank-rules-body"></div>
     <button class="btn btn-lime btn-full" style="margin-top:14px;" onclick="closeModal('modal-rank-rules')">เข้าใจแล้ว</button>
+  </div>
+</div>
+
+<!-- Modal: Round Robin — pick any waiting pairing for a court -->
+<div class="modal-overlay" id="modal-rr-pick">
+  <div class="modal">
+    <div class="modal-head">
+      <div class="modal-title" id="rr-pick-title">เลือกคู่ลงสนาม</div>
+      <button class="modal-close" onclick="closeModal('modal-rr-pick')" aria-label="ปิด"><i data-icon="x"></i></button>
+    </div>
+    <div id="rr-pick-body"></div>
   </div>
 </div>
 
@@ -1908,6 +1962,11 @@ function save() {
     localStorage.setItem('bmt_rrRoundQueue', JSON.stringify(state.rrRoundQueue));
     localStorage.setItem('bmt_rrDoneMatches', state.rrDoneMatches);
     localStorage.setItem('bmt_rrTotalMatches', state.rrTotalMatches);
+    localStorage.setItem('bmt_rrId', state.rrId || '');
+    localStorage.setItem('bmt_rrNo', state.rrNo || 0);
+    localStorage.setItem('bmt_rrDay', state.rrDay || '');
+    localStorage.setItem('bmt_rrNext', JSON.stringify(state.rrNext || null));
+    localStorage.setItem('bmt_rrNextSkip', state.rrNextSkip || '');
     localStorage.setItem('bmt_stockCount', state.stockCount);
     localStorage.setItem('bmt_stockPricePerBox', state.stockPricePerBox);
     localStorage.setItem('bmt_stockAlertThreshold', state.stockAlertThreshold);
@@ -1962,6 +2021,12 @@ function load() {
     state.rrRoundQueue = JSON.parse(localStorage.getItem('bmt_rrRoundQueue') || '[]');
     state.rrDoneMatches = parseInt(localStorage.getItem('bmt_rrDoneMatches') || '0');
     state.rrTotalMatches = parseInt(localStorage.getItem('bmt_rrTotalMatches') || '0');
+    state.rrId = localStorage.getItem('bmt_rrId') || '';
+    state.rrNo = parseInt(localStorage.getItem('bmt_rrNo') || '0');
+    state.rrDay = localStorage.getItem('bmt_rrDay') || '';
+    state.rrNext = JSON.parse(localStorage.getItem('bmt_rrNext') || 'null');
+    if (state.rrNext && !state.rrNext.no) state.rrNext.no = (state.rrNo || 1) + 1;
+    state.rrNextSkip = localStorage.getItem('bmt_rrNextSkip') || '';
     state.stockCount = parseInt(localStorage.getItem('bmt_stockCount') || '0');
     state.stockPricePerBox = parseInt(localStorage.getItem('bmt_stockPricePerBox') || '170');
     state.stockAlertThreshold = parseInt(localStorage.getItem('bmt_stockAlertThreshold') || '24');
@@ -2474,11 +2539,16 @@ function generateRRSchedule(nTeams) {
   return rounds;
 }
 
-function makeRRMatchObj(courtNum, pair, mode) {
+// rr: which round robin the pairing belongs to — the current one, or the next one
+// prepared while the current one finishes ({ teams, id } of state.rrNext)
+function makeRRMatchObj(courtNum, pair, mode, rr) {
+  const teams = rr ? rr.teams : state.rrTeams;
   return {
     id: genId('m'),
+    rrId: rr ? rr.id : state.rrId,
+    rrNo: rr ? rr.no : (state.rrNo || 1),
     court: courtNum,
-    teams: [state.rrTeams[pair[0]], state.rrTeams[pair[1]]],
+    teams: [teams[pair[0]], teams[pair[1]]],
     teamIdxA: pair[0],
     teamIdxB: pair[1],
     done: false,
@@ -2715,33 +2785,10 @@ function doRandomize(avoid) {
 
   // =================== ROUND ROBIN PATH ===================
   if (rrModeSelected) {
-    const perTeam = mode === 'doubles' ? 2 : 1;
-    // Guard independently of the UI's canRR check — RR needs an even multiple
-    // of perTeam players to form whole teams, or nTeams/team-slicing below
-    // divides unevenly and crashes on an out-of-bounds player lookup.
-    if (activePlayers.length < perTeam * 2 || activePlayers.length % perTeam !== 0) return;
-    // balancedShuffle: sort by skill DESC but shuffle randomly within same-skill group
-    // This ensures different pairings each RR session even when all players have same skill
-    const nTeams = activePlayers.length / perTeam;
-    let teams = Array.from({ length: nTeams }, () => []);
-
-    if (mode === 'doubles') {
-      // Locked pairs are teams as they are; everyone else is paired below
-      const locks = activeLocks(new Set(activePlayers.map(p => p.id)));
-      const lockedId = new Set(locks.flat());
-      const sorted = balancedShuffle(activePlayers.filter(p => !lockedId.has(p.id)));
-      const n = sorted.length / 2;
-      // Fold pairing: strongest with weakest, 2nd with 2nd-weakest, ... → balanced teams
-      // With balancedShuffle, order within skill groups is randomized → different teams each time
-      teams = locks.map(pr => [...pr]);
-      for (let i = 0; i < n; i++) {
-        teams.push([sorted[i].id, sorted[2 * n - 1 - i].id]);
-      }
-    } else {
-      const sorted = balancedShuffle([...activePlayers]);
-      sorted.forEach((p, i) => { teams[i] = [p.id]; });
-    }
-    shuffle(teams);
+    const avoidTeams = new Set(avoid ? [...avoid].filter(k => !k.includes(' vs ')) : []);
+    const teams = buildRRTeams(activePlayers, mode, courts, avoidTeams);
+    if (!teams) return;
+    const nTeams = teams.length;
 
     const rounds = generateRRSchedule(nTeams);
     rounds.forEach(r => shuffle(r));
@@ -2751,8 +2798,17 @@ function doRandomize(avoid) {
     const rrRoundQueue = firstRound.slice(courts);
 
     state.rrActive = true;
+    state.rrId = genId('rr');
+    // RR รอบที่ 1, 2, 3 … counted per day
+    const today = toDateInput(new Date());
+    // (re-drawing before a single game was played keeps the same number)
+    const prevPlayed = state.rrTotalMatches > 0 && state.rrDoneMatches > 0;
+    state.rrNo = state.rrDay === today && state.rrNo ? state.rrNo + (prevPlayed ? 1 : 0) : 1;
+    state.rrDay = today;
+    state.rrNext = null;
+    state.rrNextSkip = '';
     state.rrTeams = teams;
-    state.rrStartedAt = new Date().toISOString(); // games before this count as "เคยคู่กัน" 
+    state.rrStartedAt = new Date().toISOString(); // games before this count as "เคยคู่กัน"
     state.rrRounds = rounds;
     state.rrRoundIdx = 0;
     state.rrRoundQueue = rrRoundQueue;
@@ -2766,6 +2822,7 @@ function doRandomize(avoid) {
   }
 
   // =================== NORMAL PATH ===================
+  state.rrNext = null;
   // Replacing courts where some results are already in → this is a new round
   // (a fully finished round was already counted in recordWin)
   const cur = state.currentMatches.filter(m => !m.rrMatch);
@@ -2821,6 +2878,85 @@ function balancedShuffle(sorted) {
   return Object.keys(groups).sort((a,b)=>b-a).flatMap(k => groups[k]);
 }
 
+// Doubles Round Robin teams. Start from the fold (strongest with weakest, ties
+// shuffled), then swap partners to avoid pairs who teamed up recently (real
+// games incl. subs/swaps, plus the previous RR's teams), as long as team
+// strength stays within RR_BALANCE_SLACK of the fold's spread.
+const RR_BALANCE_SLACK = 2;
+// Teams for a round robin (null if the players can't form whole teams).
+// busy: players still on court — when preparing the next RR, teams of players who
+// are free now are preferred, so its first matches can start without waiting.
+function buildRRTeams(players, mode, courts, avoidTeams, busy) {
+  const perTeam = mode === 'doubles' ? 2 : 1;
+  // RR needs an even multiple of perTeam players to form whole teams
+  if (players.length < perTeam * 2 || players.length % perTeam !== 0) return null;
+  let teams;
+  if (mode === 'doubles') {
+    // Locked pairs are teams as they are; everyone else is paired by makeRRPairs
+    const locks = activeLocks(new Set(players.map(p => p.id)));
+    const lockedId = new Set(locks.flat());
+    teams = [...locks.map(pr => [...pr]),
+      ...makeRRPairs(players.filter(p => !lockedId.has(p.id)), courts, avoidTeams, busy)];
+  } else {
+    teams = balancedShuffle([...players]).map(p => [p.id]);
+  }
+  return shuffle(teams);
+}
+
+function makeRRPairs(players, courts, avoidTeams, busy) {
+  const n = players.length / 2;
+  if (n < 1) return [];
+  const ids = players.map(p => p.id);
+  const skill = {};
+  players.forEach(p => { skill[p.id] = Number(p.skill) || 0; });
+  const mate = buildPairStats().teammate;
+  const span = Math.max(1, courts);
+  const lastRR = new Set((state.rrTeams || []).filter(t => t.length === 2).map(teamKey));
+  const pen = {};
+  ids.forEach(a => ids.forEach(b => {
+    if (a >= b) return;
+    const t = mate[pairKey(a, b)];
+    const key = teamKey([a, b]);
+    pen[pairKey(a, b)] = (t ? PAIR_WEIGHTS.teammateRecent * Math.exp(-(t.age - 1) / (4 * span)) + PAIR_WEIGHTS.teammateCount * t.count : 0)
+      + (lastRR.has(key) ? 100 : 0) + (avoidTeams && avoidTeams.has(key) ? 1000 : 0)
+      + (busy && busy.has(a) !== busy.has(b) ? 40 : 0);
+  }));
+  const sums = arr => Array.from({ length: n }, (_, i) => skill[arr[2 * i]] + skill[arr[2 * i + 1]]);
+  const spreadOf = s => Math.max(...s) - Math.min(...s);
+  const foldArr = () => {
+    const s = balancedShuffle(players);
+    return s.slice(0, n).flatMap((p, i) => [p.id, s[2 * n - 1 - i].id]);
+  };
+  const cap = spreadOf(sums(foldArr())) + RR_BALANCE_SLACK;
+  const mean = ids.reduce((t, id) => t + skill[id], 0) / n;
+  const cost = arr => {
+    const s = sums(arr);
+    const sp = spreadOf(s);
+    let c = sp > cap ? 1e5 * (sp - cap) : 0;
+    s.forEach(v => { c += PAIR_WEIGHTS.balance * Math.abs(v - mean); });
+    for (let i = 0; i < n; i++) c += pen[pairKey(arr[2 * i], arr[2 * i + 1])];
+    return c;
+  };
+  let best = null, bestCost = Infinity;
+  for (let s = 0; s < 40; s++) {
+    const arr = s % 2 ? shuffle([...ids]) : foldArr();
+    let c = cost(arr), improved = true;
+    while (improved) {
+      improved = false;
+      // Swap the second player of team t with either player of team u
+      for (let t = 0; t < n; t++) for (let u = t + 1; u < n; u++) for (const k of [2 * u, 2 * u + 1]) {
+        const i = 2 * t + 1;
+        [arr[i], arr[k]] = [arr[k], arr[i]];
+        const nc = cost(arr);
+        if (nc < c - 1e-9) { c = nc; improved = true; }
+        else [arr[i], arr[k]] = [arr[k], arr[i]];
+      }
+    }
+    if (c < bestCost) { bestCost = c; best = [...arr]; }
+  }
+  return Array.from({ length: n }, (_, i) => [best[2 * i], best[2 * i + 1]]);
+}
+
 function shuffle(arr) {
   for (let i = arr.length - 1; i > 0; i--) {
     const j = Math.floor(Math.random() * (i + 1));
@@ -2843,6 +2979,8 @@ function renderMatchPage() {
   }
 
   const isRR = state.currentMatches[0].rrMatch;
+  const mixedRR = isRR && (!!state.rrNext || new Set(state.currentMatches.filter(x => x.rrMatch).map(x => x.rrId || '')).size > 1);
+  // Nothing in this RR can start on a free court → draw the next RR now so that court isn't idle
   const allCourtsDone = state.currentMatches.every(m => m.done);
   const rrQueueEmpty = state.rrRoundQueue.length === 0;
   const rrRoundComplete = isRR && allCourtsDone && rrQueueEmpty;
@@ -2883,7 +3021,7 @@ function renderMatchPage() {
     const pct = state.rrTotalMatches ? Math.round((state.rrDoneMatches / state.rrTotalMatches) * 100) : 0;
     html += `<div class="card" style="padding:12px 14px;">
       <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">
-        <span class="round-badge">${icon('refresh')} Round Robin</span>
+        <span class="round-badge">${icon('refresh')} Round Robin รอบที่ ${state.rrNo || 1}</span>
         <span class="tiny" style="font-size:12px;">รอบย่อย ${state.rrRoundIdx + 1}/${state.rrRounds.length} · ${state.rrDoneMatches}/${state.rrTotalMatches} แมทช์</span>
       </div>
       <div class="progress-bar"><div class="progress-fill" style="width:${pct}%"></div></div>
@@ -2913,8 +3051,11 @@ function renderMatchPage() {
       ${team.map(p => `<div class="team-player">${renderTierAvatar(p, 26)}<span class="team-player-name">${escHtml(p.name)}</span>${skillPill(p)}</div>`).join('')}
     </div>`;
 
-    html += `<div class="court-card">
-      <div class="court-head"><b>สนาม ${m.court}</b><span>${m.done ? (m.winner ? 'บันทึกผลแล้ว' : 'ไม่มีผล') : `ลงสนาม ${teamA.length + teamB.length} คน`}</span></div>
+    const gen = rrGenOf(m);
+    // Two round robins on court at once → say which one each court is playing
+    const rrTag = gen && mixedRR ? ` <span class="rr-tag${gen === 'next' ? ' next' : ''}">RR ${m.rrNo || (gen === 'next' ? state.rrNext.no : gen === 'cur' ? state.rrNo || 1 : '')}</span>` : '';
+    html += `<div class="court-card${gen === 'next' ? ' rr-court-next' : ''}">
+      <div class="court-head"><b>สนาม ${m.court}${rrTag}</b><span>${m.done ? (m.winner ? 'บันทึกผลแล้ว' : 'ไม่มีผล') : `ลงสนาม ${teamA.length + teamB.length} คน`}</span></div>
       <div class="court-body">
         <div class="team-grid">${teamBox(teamA, 'ทีม A', isWinA)}<div class="vs">VS</div>${teamBox(teamB, 'ทีม B', isWinB)}</div>`;
 
@@ -2929,50 +3070,61 @@ function renderMatchPage() {
       </div>
       <button class="btn btn-soft btn-full" style="margin-top:10px;" onclick="openSubModal(${idx})">${icon('swap')}เปลี่ยนตัว</button>`;
 
-      if (m.rrMatch) {
-        const swappable = getSwappableRRMatches(idx);
-        if (swappable.length) {
-          const isOpen = expandedSwapCourts.has(idx);
-          html += `<button class="btn btn-outline btn-sm btn-full" style="margin-top:8px;" onclick="toggleSwapPicker(${idx})">
-            คู่นี้ยังไม่พร้อม? เอาแมทช์อื่นมาเล่นก่อน ${isOpen ? '▲' : '▼'}
-          </button>`;
-          if (isOpen) {
-            html += `<div style="margin-top:8px;">
-              <div class="tiny" style="margin-bottom:6px;">เลือกคู่ที่พร้อมกว่า มาเล่นสนามนี้ก่อน (คู่เดิมจะไปต่อคิวเล่นทีหลัง):</div>
-              ${swappable.map((opt, oi) => `<button class="btn btn-soft btn-sm btn-full" style="margin-bottom:6px;" onclick="swapRRMatch(${idx}, ${oi})">${vsLine(opt.pair)}</button>`).join('')}
-            </div>`;
-          }
-        }
+      if (gen === 'cur' && rrWaitingList().length) {
+        html += `<button class="btn btn-outline btn-sm btn-full" style="margin-top:8px;" onclick="openRRPicker(${idx})">${icon('swap')}คู่นี้ยังไม่พร้อม? เลือกคู่อื่นลงสนามนี้</button>`;
+      } else if (gen === 'next' && rrNextWaiting().length) {
+        html += `<button class="btn btn-outline btn-sm btn-full" style="margin-top:8px;" onclick="openRRNextPicker(${idx})">${icon('swap')}คู่นี้ยังไม่พร้อม? เลือกคู่อื่นลงสนามนี้</button>`;
       }
     } else {
       if (m.winner) html += `<div class="court-done">${icon('check-circle')}ทีม ${isWinA ? 'A' : 'B'} ชนะ</div>`;
       if (!m.rrMatch) {
         html += `<button class="btn btn-lime btn-full btn-lg" style="margin-top:10px;" onclick="startNextOnCourt(${idx})">${icon('chevrons-right')}คู่ถัดไป สนาม ${m.court}</button>`;
       } else {
-        if (state.rrRoundQueue.length > 0) {
-          html += `<div style="margin-top:10px;">
-            <button class="btn btn-lime btn-sm btn-full" onclick="pickRRMatch(${idx}, 0)">${icon('chevrons-right')}แมทช์ถัดไปในคิว (เหลือ ${state.rrRoundQueue.length})</button>
-            ${state.rrRoundQueue.length > 1 ? `
-              <div class="tiny" style="margin:8px 0 4px;">หรือเลือกแมทช์อื่นมาเล่นก่อน (เช่น คู่ที่ยังไม่พร้อม):</div>
-              ${state.rrRoundQueue.map((pair, qi) => qi === 0 ? '' : `<button class="btn btn-soft btn-sm btn-full" style="margin-bottom:6px;" onclick="pickRRMatch(${idx}, ${qi})">${vsLine(pair)}</button>`).join('')}
-            ` : ''}
-          </div>`;
-        } else if (!rrRoundComplete) {
-          // Don't wait for the whole sub-round: bring forward any later match whose teams are free
-          const pullable = getPullableRRMatches(idx);
-          if (pullable.length) {
-            html += `<div style="margin-top:10px;">
-              <button class="btn btn-lime btn-full btn-lg" onclick="pullRRMatch(${idx}, 0)">${icon('chevrons-right')}แมทช์ถัดไป สนาม ${m.court}</button>
-              <div class="tiny" style="text-align:center;margin-top:4px;">${vsLine(pullable[0].pair)}</div>
-              ${pullable.length > 1 ? `
-                <div class="tiny" style="margin:8px 0 4px;">หรือเลือกแมทช์อื่น:</div>
-                ${pullable.slice(1).map((opt, oi) => `<button class="btn btn-soft btn-sm btn-full" style="margin-bottom:6px;" onclick="pullRRMatch(${idx}, ${oi + 1})">${vsLine(opt.pair)}</button>`).join('')}
-              ` : ''}
+        const waiting = rrWaitingList();
+        const nx = state.rrNext;
+        const nextWaiting = rrNextWaiting();
+        const curNo = state.rrNo || 1;
+        const nextNo = nx ? nx.no : curNo + 1;
+        // Near the end of this RR with nothing of it able to start here: offer to draw the next RR
+        const offer = !nx && rrNeedsNext();
+        if (waiting.length || nextWaiting.length || offer) {
+          // First pairing in the order whose players are all free; the organizer can pick any other
+          const k = waiting.findIndex(w => !rrPairBusyCourts(w.pair, idx).length);
+          const busyCourts = state.currentMatches.filter((x, i) => i !== idx && !x.done).map(x => x.court).join(', ');
+          html += `<div style="margin-top:10px;">`;
+          if (k >= 0) {
+            html += `<button class="btn btn-lime btn-full btn-lg" onclick="rrAssign(${idx}, ${k})">${icon('chevrons-right')}แมทช์ถัดไป สนาม ${m.court}</button>
+              <div class="tiny" style="text-align:center;margin-top:4px;">${vsLine(waiting[k].pair)}</div>`;
+          } else if (nx && nextWaiting.length) {
+            // This RR has to wait for a court — start the standby RR with free players meanwhile
+            const { k: nk, held } = rrNextPick(idx);
+            if (nk >= 0) {
+              const p = nextWaiting[nk].pair;
+              html += `<button class="btn btn-lime btn-full btn-lg" onclick="rrNextAssign(${idx}, ${nk})">${icon('chevrons-right')}ลง RR รอบที่ ${nextNo} สนาม ${m.court}</button>
+                <div class="tiny" style="text-align:center;margin-top:4px;">${escHtml(nx.teams[p[0]].map(getPlayerName).join(' & '))} <span class="muted">vs</span> ${escHtml(nx.teams[p[1]].map(getPlayerName).join(' & '))}</div>`;
+            } else {
+              html += `<div class="note-box rr-wait-warn" style="margin:0;">${icon('alert')}<span><b>ต้องรอสนาม ${busyCourts} จบก่อน</b> · ${held
+                ? `คนที่ว่างอยู่ยังมีแมทช์ RR รอบที่ ${curNo} ค้าง (รอคู่แข่งในสนาม ${busyCourts})`
+                : `ทุกคู่ใน RR รอบที่ ${nextNo} มีคนที่ยังเล่นอยู่ในสนามนั้น`}</span></div>`;
+            }
+          } else if (offer && state.rrNextSkip !== rrSkipKey()) {
+            html += `<div class="rr-offer">
+              <div class="rr-offer-q">${icon('shuffle')}<b>RR รอบที่ ${curNo} ใกล้จบแล้ว · สนามนี้ว่าง</b></div>
+              <div class="tiny">สุ่ม RR รอบที่ ${nextNo} มารอไว้ไหม? คู่ที่ว่างครบจะได้ลงสนามนี้ก่อน ไม่ต้องรอสนาม ${busyCourts}</div>
+              <div class="rr-offer-btns">
+                <button class="btn btn-lime" onclick="rrNextManual()">${icon('shuffle')}สุ่ม RR รอบที่ ${nextNo} มารอ</button>
+                <button class="btn btn-outline" onclick="rrNextCancel()">ไม่ต้อง</button>
+              </div>
             </div>`;
-          } else {
-            const busyCourts = state.currentMatches.filter((x, i) => i !== idx && !x.done).map(x => x.court).join(', ');
-            html += `<div class="note-box" style="margin:10px 0 0;">${icon('info')}<span>แมทช์ที่เหลือทุกคู่ต้องใช้ทีมที่กำลังเล่นอยู่ในสนาม ${busyCourts} จึงต้องรอสนามนั้นจบก่อน</span></div>`;
+          } else if (offer) {
+            html += `<div class="note-box" style="margin:0;">${icon('info')}<span>รอสนาม ${busyCourts} จบ RR รอบที่ ${curNo}</span></div>
+              <button class="btn btn-soft btn-sm btn-full" style="margin-top:8px;" onclick="rrNextManual()">${icon('shuffle')}สุ่ม RR รอบที่ ${nextNo} มารอ</button>`;
+          } else if (waiting.length) {
+            html += `<div class="note-box" style="margin:0;">${icon('info')}<span>คู่ที่เหลือทุกคู่มีคนเล่นอยู่ในสนาม ${busyCourts} · รอสนามนั้นจบ หรือเลือกเองด้านล่าง</span></div>`;
           }
+          if (waiting.length) html += `<button class="btn btn-soft btn-sm btn-full" style="margin-top:8px;" onclick="openRRPicker(${idx})">${icon('list')}เลือกคู่ RR รอบที่ ${curNo} เอง (${waiting.length} คู่)</button>`;
+          if (nx && nextWaiting.length && k < 0) html += `<button class="btn btn-soft btn-sm btn-full" style="margin-top:8px;" onclick="openRRNextPicker(${idx})">${icon('list')}เลือกคู่ RR รอบที่ ${nextNo} เอง (${nextWaiting.length} คู่)</button>`;
+          html += `</div>`;
         }
       }
     }
@@ -2985,12 +3137,7 @@ function renderMatchPage() {
   });
   html += '</div>';
 
-  if (isRR && state.rrRoundQueue.length) {
-    html += `<div class="card">
-      <div class="card-title">คิวถัดไป (รอบย่อยที่ ${state.rrRoundIdx + 1}) · ${state.rrRoundQueue.length} แมทช์</div>
-      ${state.rrRoundQueue.map((pair, qi) => `<div class="queue-row"><span class="list-idx">${qi + 1}</span><span style="flex:1;">${vsLine(pair)}</span></div>`).join('')}
-    </div>`;
-  }
+  if (isRR && state.rrTeams.length) html += rrScheduleCard(vsLine) + rrNextCard();
 
   if (!isRR && bench.length) {
     // Longest wait first — the same order "คู่ถัดไป" uses to pick who goes on
@@ -3075,6 +3222,9 @@ function recordWin(matchIdx, teamIdx) {
     teams: [m.teams[0], m.teams[1]],
     winner: m.winner,
     rrMatch: !!m.rrMatch,
+    // Which RR teams met (team numbers), so the schedule can show who won this pairing
+    rrPair: m.rrMatch ? [m.teamIdxA, m.teamIdxB] : undefined,
+    rrId: m.rrMatch ? m.rrId : undefined,
     court: m.court,
     roundNum: m.roundNo || state.round,
     // Names at the time of the game, so history still reads right if a player is deleted later
@@ -3096,7 +3246,11 @@ function recordWin(matchIdx, teamIdx) {
   if (state.teammateHistory.length > PAIR_LOG_LIMIT) state.teammateHistory = state.teammateHistory.slice(-PAIR_LOG_LIMIT);
 
   const allDoneNow = state.currentMatches.every(x => x.done);
-  if (m.rrMatch) {
+  const gen = rrGenOf(m);
+  let promoted = false;
+  if (gen === 'next') {
+    state.rrNext.done++;
+  } else if (gen === 'cur') {
     state.rrDoneMatches++;
     // Completion must be judged by "has every pair been played" (the counter),
     // not by round *position* — swapping in matches from later rounds can
@@ -3105,8 +3259,10 @@ function recordWin(matchIdx, teamIdx) {
     if (state.rrDoneMatches >= state.rrTotalMatches) {
       state.round++;
       state.rrActive = false;
+      // The next round robin was prepared while this one finished — carry straight on
+      if (state.rrNext) { rrPromoteNext(); promoted = true; }
     }
-  } else {
+  } else if (!m.rrMatch) {
     if (allDoneNow) state.round++;
   }
 
@@ -3114,6 +3270,7 @@ function recordWin(matchIdx, teamIdx) {
 
   save();
   renderMatchPage();
+  if (promoted) notify(`🎉 RR รอบที่ ${state.rrNo - 1} ครบทุกคู่แล้ว\nต่อ RR รอบที่ ${state.rrNo} ที่สุ่มรอไว้ได้เลย`);
 }
 
 // Feature 4: undo a mis-clicked result and let them pick the winner again
@@ -3142,7 +3299,12 @@ async function undoMatchResult(matchIdx) {
   state.matchHistory = state.matchHistory.filter(x => x.id !== u.histId);
   refreshStreaks([...m.teams[0], ...m.teams[1]]);
 
-  if (m.rrMatch) {
+  const gen = rrGenOf(m);
+  if (gen === 'next') {
+    state.rrNext.done = Math.max(0, state.rrNext.done - 1);
+  } else if (gen === 'old') {
+    // A game of a round robin that has already finished and handed over — nothing to count
+  } else if (m.rrMatch) {
     // 2) Remove exactly one game from the counter — other courts keep theirs
     const wasComplete = state.rrTotalMatches > 0 && state.rrDoneMatches >= state.rrTotalMatches;
     state.rrDoneMatches = Math.max(0, state.rrDoneMatches - 1);
@@ -3165,7 +3327,6 @@ async function undoMatchResult(matchIdx) {
 
 // Feature 2: mid-match player substitution ("ยืมผู้เล่น")
 let subContext = { matchIdx: null };
-let expandedSwapCourts = new Set();
 
 function openSubModal(matchIdx) {
   const m = state.currentMatches[matchIdx];
@@ -3339,120 +3500,441 @@ function startNextOnCourt(idx) {
   renderMatchPage();
 }
 
-// Feature: let the organizer bring any queued RR matchup to a free court,
-// not just whichever one happens to be first in the queue (e.g. when that
-// pair isn't ready/present yet).
-// Names of this pairing's players who are still on another unfinished court
-// (e.g. filling in as a substitute) — that pairing can't start yet.
-function rrPairBusyPlayers(pair, courtIdx) {
-  const live = new Set();
-  state.currentMatches.forEach((x, i) => {
-    if (i !== courtIdx && !x.done) [...x.teams[0], ...x.teams[1]].forEach(id => live.add(id));
-  });
-  return [...(state.rrTeams[pair[0]] || []), ...(state.rrTeams[pair[1]] || [])]
-    .filter(id => live.has(id)).map(getPlayerName);
+// ---- One list for every RR pairing that hasn't gone on court yet ----
+// Order = this sub-round's queue, then the later sub-rounds. "แมทช์ถัดไป" takes the
+// first pairing whose players are all free; the organizer can reorder it or pick any.
+function rrWaitingList() {
+  const out = (state.rrRoundQueue || []).map((pair, i) => ({ pair, src: 'q', i }));
+  for (let ri = state.rrRoundIdx + 1; ri < (state.rrRounds || []).length; ri++) {
+    state.rrRounds[ri].forEach((pair, i) => out.push({ pair, src: 'r', ri, i }));
+  }
+  return out;
 }
 
-function pickRRMatch(courtIdx, queueIdx) {
-  if (queueIdx < 0 || queueIdx >= state.rrRoundQueue.length) return;
-  const busy = rrPairBusyPlayers(state.rrRoundQueue[queueIdx], courtIdx);
+function rrTakeWaiting(k) {
+  const it = rrWaitingList()[k];
+  if (!it) return null;
+  if (it.src === 'q') state.rrRoundQueue.splice(it.i, 1);
+  else state.rrRounds[it.ri].splice(it.i, 1);
+  return it.pair;
+}
+
+// Put a pairing back at position `pos` of the waiting order
+function rrInsertWaiting(pos, pair) {
+  const q = state.rrRoundQueue;
+  const last = state.rrRounds.length - 1;
+  if (pos <= q.length || state.rrRoundIdx >= last) { q.splice(Math.max(0, pos), 0, pair); return; }
+  let p = pos - q.length;
+  for (let ri = state.rrRoundIdx + 1; ri <= last; ri++) {
+    const r = state.rrRounds[ri];
+    if (p <= r.length) { r.splice(p, 0, pair); return; }
+    p -= r.length;
+  }
+  state.rrRounds[last].push(pair);
+}
+
+// Once this sub-round's queue runs out, the next sub-round's pairings become the queue
+// (order kept as shown — the organizer may have arranged it)
+function rrNormalizeQueue() {
+  while (!state.rrRoundQueue.length && state.rrRoundIdx + 1 < state.rrRounds.length) {
+    state.rrRoundIdx++;
+    state.rrRoundQueue = state.rrRounds[state.rrRoundIdx];
+    state.rrRounds[state.rrRoundIdx] = [];
+  }
+}
+
+// Courts (numbers) where any player of this pairing is still in an unfinished game
+function rrPairBusyCourts(pair, exceptCourtIdx, teams) {
+  teams = teams || state.rrTeams;
+  const ids = new Set([...(teams[pair[0]] || []), ...(teams[pair[1]] || [])]);
+  return state.currentMatches
+    .filter((x, i) => i !== exceptCourtIdx && !x.done && [...x.teams[0], ...x.teams[1]].some(id => ids.has(id)))
+    .map(x => x.court);
+}
+
+const rrKey = pair => Math.min(pair[0], pair[1]) + '-' + Math.max(pair[0], pair[1]);
+
+// Every pairing of this round robin with where it stands: done (and who won), on court, or waiting
+function rrScheduleState() {
+  const n = state.rrTeams.length;
+  const waiting = rrWaitingList();
+  const waitKeys = new Set(waiting.map(w => rrKey(w.pair)));
+  const playing = new Map();
+  state.currentMatches.forEach(x => { if (rrGenOf(x) === 'cur' && !x.done) playing.set(rrKey([x.teamIdxA, x.teamIdxB]), x.court); });
+  // Results of pairings played this round robin (the newest game wins if replayed)
+  const since = state.rrStartedAt || '';
+  const results = new Map();
+  [...state.matchHistory].reverse().forEach(h => {
+    if (!h.rrPair || (h.rrId ? h.rrId !== state.rrId : (since && h.date < since))) return;
+    results.set(rrKey(h.rrPair), h.winner ? (h.winner.join(',') === (h.teams[0] || []).join(',') ? h.rrPair[0] : h.rrPair[1]) : null);
+  });
+  const done = [];
+  for (let a = 0; a < n; a++) for (let b = a + 1; b < n; b++) {
+    const k = a + '-' + b;
+    if (waitKeys.has(k) || playing.has(k)) continue;
+    done.push({ pair: [a, b], winner: results.has(k) ? results.get(k) : undefined });
+  }
+  return { waiting, playing, done };
+}
+
+// Picker: put ANY waiting pairing on a court. Pairings with someone still playing
+// on another court are listed too, marked "(เล่นอยู่ สนาม N)".
+let rrPickCourt = null;
+function openRRPicker(courtIdx) {
+  rrPickCourt = courtIdx;
+  rrPickNext = false;
+  renderRRPicker();
+  openModal('modal-rr-pick');
+}
+
+// Court number each player is on right now (unfinished games only), skipping one court
+function rrLiveCourtOf(exceptCourtIdx) {
+  const on = new Map();
+  state.currentMatches.forEach((x, i) => {
+    if (i !== exceptCourtIdx && !x.done) [...x.teams[0], ...x.teams[1]].forEach(id => on.set(id, x.court));
+  });
+  return on;
+}
+
+// Team names; a team with anyone still on court gets one mark over both names: "[เก่ง & นัท · สนาม 1]"
+function rrTeamNamesHtml(ti, on) {
+  return rrIdsNamesHtml(state.rrTeams[ti] || [], on);
+}
+function rrIdsNamesHtml(ids, on) {
+  const names = escHtml(ids.map(getPlayerName).join(' & '));
+  const courts = [...new Set(ids.filter(id => on.has(id)).map(id => on.get(id)))].sort((a, b) => a - b);
+  return courts.length ? `<span class="rr-on">${names}<small>สนาม ${courts.join(', ')}</small></span>` : names;
+}
+
+function rrPairHtml(pair, exceptCourtIdx) {
+  const on = rrLiveCourtOf(exceptCourtIdx);
+  return `${rrTeamNamesHtml(pair[0], on)} <span class="muted">vs</span> ${rrTeamNamesHtml(pair[1], on)}`;
+}
+
+function rrTeamLabel(ti, on) {
+  return `<b>ทีม ${ti + 1}</b> ${rrTeamNamesHtml(ti, on || new Map())}`;
+}
+
+function renderRRPicker() {
+  const m = state.currentMatches[rrPickCourt];
+  const body = document.getElementById('rr-pick-body');
+  if (!m || !body) return;
+  document.getElementById('rr-pick-title').textContent = `เลือกคู่ลงสนาม ${m.court}`;
+  const waiting = rrWaitingList();
+  let html = m.done ? '' : `<div class="tiny" style="margin-bottom:10px;">คู่เดิม (${escHtml(m.teams[0].map(getPlayerName).join(' & '))} vs ${escHtml(m.teams[1].map(getPlayerName).join(' & '))}) จะกลับไปรอในคิว</div>`;
+  if (!waiting.length) html += `<div class="tiny">ไม่มีคู่ที่รอเล่นแล้ว</div>`;
+  const on = rrLiveCourtOf(rrPickCourt);
+  html += waiting.map((w, k) => {
+    const busy = rrPairBusyCourts(w.pair, rrPickCourt);
+    return `<button class="rr-pick-row${busy.length ? ' busy' : ''}" onclick="rrAssign(${rrPickCourt}, ${k})">
+      <span class="list-idx">${k + 1}</span>
+      <span class="rr-pick-vs">${rrTeamLabel(w.pair[0], on)} <span class="muted">vs</span> ${rrTeamLabel(w.pair[1], on)}</span>
+    </button>`;
+  }).join('');
+  body.innerHTML = html;
+}
+
+async function rrAssign(courtIdx, k) {
+  const m = state.currentMatches[courtIdx];
+  if (!m || !m.rrMatch) return;
+  const it = rrWaitingList()[k];
+  if (!it) return;
+  const busy = rrPairBusyCourts(it.pair, courtIdx);
   if (busy.length) {
-    notify(`${busy.join(', ')} ยังเล่นแทนอยู่ในสนามอื่น\nรอให้สนามนั้นจบก่อน หรือเลือกแมทช์อื่นในคิว`);
+    const names = [...(state.rrTeams[it.pair[0]] || []), ...(state.rrTeams[it.pair[1]] || [])]
+      .filter(id => state.currentMatches.some((x, i) => i !== courtIdx && !x.done && [...x.teams[0], ...x.teams[1]].includes(id)))
+      .map(getPlayerName);
+    if (!(await askConfirm(`${names.join(', ')} ยังเล่นอยู่ในสนาม ${busy.join(', ')}\nจัดคู่นี้ลงสนาม ${m.court} เลยไหม?`))) return;
+  }
+  rrTakeWaiting(k);
+  // A match that hasn't started goes back to wait — to the end of this sub-round's queue
+  if (!m.done) rrReturnPair(m);
+  rrNormalizeQueue();
+  state.currentMatches[courtIdx] = makeRRMatchObj(courtIdx + 1, it.pair, m.mode);
+  closeModal('modal-rr-pick');
+  save();
+  renderMatchPage();
+}
+
+// Reorder the waiting list: to = 'top' | 'up' | 'down'
+function rrMoveWaiting(k, to) {
+  const len = rrWaitingList().length;
+  const target = to === 'top' ? 0 : to === 'up' ? k - 1 : k + 1;
+  if (k < 0 || k >= len || target < 0 || target >= len || target === k) return;
+  const pair = rrTakeWaiting(k);
+  rrInsertWaiting(target, pair);
+  rrNormalizeQueue();
+  save();
+  renderMatchPage();
+}
+
+// ---- The next round robin, prepared while this one finishes ----
+// When every pairing left in this RR is on court or waiting for someone who is,
+// the next RR is drawn right away so a free court can start it with players who
+// are free — nobody still playing this RR is put on a second court.
+// state.rrNext = { id, teams, rounds, done, total, createdAt }
+
+// Which round robin a court's game belongs to: 'cur' | 'next' | 'old' ('' = not RR)
+function rrGenOf(m) {
+  if (!m || !m.rrMatch) return '';
+  if (state.rrNext && m.rrId === state.rrNext.id) return 'next';
+  if (!m.rrId || m.rrId === state.rrId) return 'cur';
+  return 'old';
+}
+
+// A game taken off a court before it started goes back to its own waiting list
+function rrReturnPair(m) {
+  const gen = rrGenOf(m);
+  if (gen === 'cur') state.rrRoundQueue.push([m.teamIdxA, m.teamIdxB]);
+  else if (gen === 'next') state.rrNext.rounds[0].push([m.teamIdxA, m.teamIdxB]);
+}
+
+function rrBusyIds(exceptCourtIdx) {
+  const busy = new Set();
+  state.currentMatches.forEach((x, i) => { if (i !== exceptCourtIdx && !x.done) [...x.teams[0], ...x.teams[1]].forEach(id => busy.add(id)); });
+  return busy;
+}
+
+const rrSkipKey = () => state.rrId || '-';
+
+// Near the end of this RR (games left fit on the courts at once), a court is free
+// and nothing left in this RR can start on it now. (Mid-RR, a court waiting for
+// another is normal — the next RR is only drawn at the end.)
+function rrNeedsNext() {
+  const left = state.rrTotalMatches - state.rrDoneMatches;
+  return state.rrActive && left <= state.currentMatches.length && state.currentMatches.some(x => x.done) &&
+    !rrWaitingList().some(w => !rrPairBusyCourts(w.pair, -1).length);
+}
+
+function rrPrepareNext(avoidTeams) {
+  const players = state.players.filter(p => state.activePlayers.has(p.id));
+  const mode = state.mode || 'doubles';
+  // Not free for the next RR yet: on court now, or still has a game left in this RR
+  const busy = rrBusyIds(-1);
+  rrWaitingList().forEach(w => [...(state.rrTeams[w.pair[0]] || []), ...(state.rrTeams[w.pair[1]] || [])].forEach(id => busy.add(id)));
+  const teams = buildRRTeams(players, mode, state.currentMatches.length || state.courts, avoidTeams, busy);
+  if (!teams) return false;
+  // RR started before games carried an rrId: tag its games so the two RRs stay apart
+  if (!state.rrId) {
+    state.rrId = genId('rr');
+    state.currentMatches.forEach(x => { if (x.rrMatch && !x.rrId) x.rrId = state.rrId; });
+    const since = state.rrStartedAt || '';
+    state.matchHistory.forEach(h => { if (h.rrPair && !h.rrId && (!since || h.date >= since)) h.rrId = state.rrId; });
+  }
+  const rounds = generateRRSchedule(teams.length);
+  rounds.forEach(r => shuffle(r));
+  state.rrNext = { id: genId('rr'), no: (state.rrNo || 1) + 1, teams, rounds, done: 0, total: rounds.reduce((s, r) => s + r.length, 0), createdAt: new Date().toISOString() };
+  return true;
+}
+
+function rrNextWaiting() {
+  const out = [];
+  ((state.rrNext && state.rrNext.rounds) || []).forEach((r, ri) => r.forEach((pair, i) => out.push({ pair, ri, i })));
+  return out;
+}
+
+// Games of the next RR that have gone on court (played or playing)
+function rrNextStarted() {
+  const nx = state.rrNext;
+  return nx ? nx.done + state.currentMatches.filter(x => rrGenOf(x) === 'next' && !x.done).length : 0;
+}
+
+// Next-RR pairing for this court: all players free AND none of them still has a game
+// left in this RR (otherwise this RR's last games get pushed back again and again).
+// { k: index or -1, held: a pairing was free but uses players this RR still needs }
+function rrNextPick(courtIdx) {
+  const nx = state.rrNext;
+  if (!nx) return { k: -1, held: false };
+  const needed = new Set(rrWaitingList().flatMap(w => [...(state.rrTeams[w.pair[0]] || []), ...(state.rrTeams[w.pair[1]] || [])]));
+  let held = false;
+  const list = rrNextWaiting();
+  for (let k = 0; k < list.length; k++) {
+    if (rrPairBusyCourts(list[k].pair, courtIdx, nx.teams).length) continue;
+    const ids = [...nx.teams[list[k].pair[0]], ...nx.teams[list[k].pair[1]]];
+    if (!ids.some(id => needed.has(id))) return { k, held: false };
+    held = true;
+  }
+  return { k: -1, held };
+}
+
+async function rrNextAssign(courtIdx, k) {
+  const m = state.currentMatches[courtIdx];
+  const nx = state.rrNext;
+  if (!m || !nx) return;
+  const it = rrNextWaiting()[k];
+  if (!it) return;
+  const busy = rrPairBusyCourts(it.pair, courtIdx, nx.teams);
+  if (busy.length) {
+    const live = rrBusyIds(courtIdx);
+    const names = [...nx.teams[it.pair[0]], ...nx.teams[it.pair[1]]].filter(id => live.has(id)).map(getPlayerName);
+    if (!(await askConfirm(`${names.join(', ')} ยังเล่นอยู่ในสนาม ${busy.join(', ')}\nจัดคู่นี้ลงสนาม ${m.court} เลยไหม?`))) return;
+  }
+  nx.rounds[it.ri].splice(it.i, 1);
+  if (!m.done) rrReturnPair(m);
+  state.currentMatches[courtIdx] = makeRRMatchObj(courtIdx + 1, it.pair, m.mode || state.mode, nx);
+  closeModal('modal-rr-pick');
+  save();
+  renderMatchPage();
+}
+
+// This RR is complete: the prepared one becomes the round robin (games it already
+// played or has on court carry over)
+function rrPromoteNext() {
+  const nx = state.rrNext;
+  state.rrNext = null;
+  state.rrNextSkip = '';
+  state.rrId = nx.id;
+  state.rrNo = nx.no || (state.rrNo || 1) + 1;
+  state.rrDay = toDateInput(new Date());
+  state.rrTeams = nx.teams;
+  state.rrStartedAt = nx.createdAt;
+  state.rrRounds = nx.rounds;
+  state.rrRoundIdx = 0;
+  state.rrRoundQueue = state.rrRounds[0] || [];
+  state.rrRounds[0] = [];
+  rrNormalizeQueue();
+  state.rrDoneMatches = nx.done;
+  state.rrTotalMatches = nx.total;
+  state.rrActive = nx.done < nx.total;
+}
+
+function rrNextReroll() {
+  const nx = state.rrNext;
+  if (!nx || rrNextStarted()) return;
+  if (!rrPrepareNext(new Set(nx.teams.filter(t => t.length === 2).map(teamKey)))) {
+    notify('จำนวนผู้เล่นตอนนี้จัดทีมไม่ได้ · ตรวจรายชื่อคนที่มาเล่น');
     return;
   }
-  const pair = state.rrRoundQueue.splice(queueIdx, 1)[0];
-  const mode = state.currentMatches[courtIdx] ? state.currentMatches[courtIdx].mode : state.mode;
-  state.currentMatches[courtIdx] = makeRRMatchObj(courtIdx + 1, pair, mode);
   save();
   renderMatchPage();
 }
 
-// Feature: let the organizer swap out a match that HASN'T started yet
-// (e.g. the assigned pair isn't at the court / not warmed up) for any other
-// not-yet-played pairing from later in the RR schedule, not just this
-// sub-round's queue. The bumped pair goes to the back of the current
-// sub-round's queue so it still gets played later, just not right now.
-function getSwappableRRMatches(courtIdx) {
-  const m = state.currentMatches[courtIdx];
-  if (!m || !m.rrMatch) return [];
-  const busyTeamIdx = new Set();
-  state.currentMatches.forEach((x, i) => {
-    if (i === courtIdx || !x.rrMatch || x.done) return;
-    busyTeamIdx.add(x.teamIdxA);
-    busyTeamIdx.add(x.teamIdxB);
-  });
+function rrNextCancel() {
+  if (rrNextStarted()) return;
+  state.rrNext = null;
+  state.rrNextSkip = rrSkipKey();
+  save();
+  renderMatchPage();
+}
 
-  const results = [];
-  state.rrRoundQueue.forEach((pair, qi) => {
-    if (busyTeamIdx.has(pair[0]) || busyTeamIdx.has(pair[1]) || rrPairBusyPlayers(pair, courtIdx).length) return;
-    if (pair[0] === m.teamIdxA && pair[1] === m.teamIdxB) return;
-    results.push({ source: 'queue', queueIdx: qi, pair });
-  });
-  for (let ri = state.rrRoundIdx + 1; ri < state.rrRounds.length; ri++) {
-    state.rrRounds[ri].forEach((pair, pairIdx) => {
-      if (busyTeamIdx.has(pair[0]) || busyTeamIdx.has(pair[1]) || rrPairBusyPlayers(pair, courtIdx).length) return;
-      results.push({ source: 'round', roundIdx: ri, pairIdx, pair });
+function rrNextManual() {
+  if (!rrPrepareNext()) { notify('จำนวนผู้เล่นตอนนี้จัดทีมไม่ได้ · ตรวจรายชื่อคนที่มาเล่น'); return; }
+  state.rrNextSkip = '';
+  save();
+  renderMatchPage();
+}
+
+// Standby table of the next RR, shown under this RR's table: its teams, which of its
+// games are on court, which wait (and whether they could go on right now), which are done
+function rrNextCard() {
+  const nx = state.rrNext;
+  if (!nx) return '';
+  const curNo = state.rrNo || 1;
+  const started = rrNextStarted();
+  const on = rrLiveCourtOf(-1);
+  const owes = new Set(rrWaitingList().flatMap(w => [...(state.rrTeams[w.pair[0]] || []), ...(state.rrTeams[w.pair[1]] || [])]));
+  const names = ti => rrIdsNamesHtml(nx.teams[ti] || [], on);
+  const waiting = rrNextWaiting();
+  const live = state.currentMatches.filter(x => rrGenOf(x) === 'next' && !x.done);
+  const played = state.matchHistory.filter(h => h.rrId === nx.id).reverse();
+  let html = `<div class="card rr-sched rr-next-card">
+    <div class="card-title"><span class="rr-tag next">RR ${nx.no}</span> ตาราง RR รอบที่ ${nx.no} · สแตนบาย · เล่นแล้ว ${played.length} / รอ ${waiting.length}${live.length ? ` / กำลังเล่น ${live.length}` : ''}</div>
+    <div class="tiny" style="margin-bottom:8px;">สุ่มรอไว้แล้ว · คู่ที่ขึ้น <span class="rr-ready">พร้อมลง</span> ลงสนามที่ว่างได้ทันที · คนที่ไฮไลต์ยังเล่นอยู่ · RR รอบที่ ${curNo} จบเมื่อไหร่ ต่อรอบนี้ให้เลย</div>
+    <div style="display:flex;flex-wrap:wrap;gap:6px;">
+      ${nx.teams.map((t, ti) => `<span class="chip"><b>ทีม ${ti + 1}</b>&nbsp;${names(ti)}</span>`).join('')}
+    </div>`;
+  if (live.length) {
+    html += `<div class="rr-sec">กำลังเล่น</div>` + live.map(x => `<div class="queue-row"><span class="rr-court-tag">สนาม ${x.court}</span><span style="flex:1;">${escHtml(x.teams[0].map(getPlayerName).join(' & '))} <span class="muted">vs</span> ${escHtml(x.teams[1].map(getPlayerName).join(' & '))}</span></div>`).join('');
+  }
+  if (waiting.length) {
+    html += `<div class="rr-sec">รอเล่น (สแตนบาย)</div>` + waiting.map((w, k) => {
+      const ids = [...(nx.teams[w.pair[0]] || []), ...(nx.teams[w.pair[1]] || [])];
+      const tag = ids.some(id => on.has(id)) ? '' : ids.some(id => owes.has(id)) ? `<span class="rr-owe">รอจบ RR ${curNo}</span>` : '<span class="rr-ready">พร้อมลง</span>';
+      return `<div class="queue-row"><span class="list-idx">${k + 1}</span><span style="flex:1;min-width:0;">${names(w.pair[0])} <span class="muted">vs</span> ${names(w.pair[1])}</span>${tag}</div>`;
+    }).join('');
+  }
+  if (played.length) {
+    html += `<div class="rr-sec">เล่นแล้ว</div>` + played.map(h => {
+      const wonA = h.winner && h.winner.join(',') === (h.teams[0] || []).join(',');
+      const side = (t, win) => `<span class="${win ? 'rr-win' : h.winner ? 'muted' : ''}">${escHtml(t.map(id => (h.names && h.names[id]) || getPlayerName(id)).join(' & '))}${win ? ' ' + icon('trophy', 'color:var(--gold)') : ''}</span>`;
+      return `<div class="queue-row">${icon('check-circle', 'color:var(--green, #2a9d5c)')}<span style="flex:1;">${side(h.teams[0], h.winner && wonA)} <span class="muted">vs</span> ${side(h.teams[1], h.winner && !wonA)}</span></div>`;
+    }).join('');
+  }
+  if (!started) html += `<div class="round-tools" style="margin-top:10px;">
+      <button class="btn btn-soft btn-sm" onclick="rrNextReroll()">${icon('shuffle')}สุ่มทีมใหม่</button>
+      <button class="btn btn-outline btn-sm" onclick="rrNextCancel()">${icon('x')}ไม่เอา RR รอบที่ ${nx.no}</button>
+    </div>`;
+  return html + `</div>`;
+}
+
+let rrPickNext = false;
+function openRRNextPicker(courtIdx) {
+  rrPickCourt = courtIdx;
+  rrPickNext = true;
+  renderRRNextPicker();
+  openModal('modal-rr-pick');
+}
+
+function renderRRNextPicker() {
+  const m = state.currentMatches[rrPickCourt];
+  const body = document.getElementById('rr-pick-body');
+  const nx = state.rrNext;
+  if (!m || !body || !nx) return;
+  document.getElementById('rr-pick-title').textContent = `เลือกคู่ RR รอบที่ ${nx.no} ลงสนาม ${m.court}`;
+  const waiting = rrNextWaiting();
+  let html = m.done ? '' : `<div class="tiny" style="margin-bottom:10px;">คู่เดิม (${escHtml(m.teams[0].map(getPlayerName).join(' & '))} vs ${escHtml(m.teams[1].map(getPlayerName).join(' & '))}) จะกลับไปรอในคิว</div>`;
+  if (!waiting.length) html += `<div class="tiny">ไม่มีคู่ที่รอเล่นแล้ว</div>`;
+  const on = rrLiveCourtOf(rrPickCourt);
+  html += waiting.map((w, k) => `<button class="rr-pick-row" onclick="rrNextAssign(${rrPickCourt}, ${k})">
+      <span class="list-idx">${k + 1}</span>
+      <span class="rr-pick-vs"><b>ทีม ${w.pair[0] + 1}</b> ${rrIdsNamesHtml(nx.teams[w.pair[0]], on)} <span class="muted">vs</span> <b>ทีม ${w.pair[1] + 1}</b> ${rrIdsNamesHtml(nx.teams[w.pair[1]], on)}</span>
+    </button>`).join('');
+  body.innerHTML = html;
+}
+
+let rrShowDone = false;
+function toggleRRDone() { rrShowDone = !rrShowDone; renderMatchPage(); }
+
+// "ตารางคู่ทั้งหมด": waiting (in order, with reorder buttons), on court, done
+function rrScheduleCard(vsLine) {
+  const { waiting, playing, done } = rrScheduleState();
+  let html = `<div class="card rr-sched">
+    <div class="card-title"><span class="rr-tag">RR ${state.rrNo || 1}</span> ตาราง RR รอบที่ ${state.rrNo || 1} · เล่นแล้ว ${done.length} / รอ ${waiting.length}${playing.size ? ` / กำลังเล่น ${playing.size}` : ''}</div>`;
+  if (playing.size) {
+    html += `<div class="rr-sec">กำลังเล่น</div>`;
+    state.currentMatches.forEach(x => {
+      if (rrGenOf(x) !== 'cur' || x.done) return;
+      // Names of who is actually on that court (substitutes, or a result being re-picked after แลกคู่)
+      const side = t => escHtml(t.map(getPlayerName).join(' & '));
+      html += `<div class="queue-row"><span class="rr-court-tag">สนาม ${x.court}</span><span style="flex:1;">${side(x.teams[0])} <span class="muted">vs</span> ${side(x.teams[1])}</span></div>`;
     });
   }
-  return results;
-}
-
-// A court that finished while this sub-round's queue is empty can start any
-// not-yet-played pairing from a later sub-round, as long as neither team is
-// still playing on another court — no need to wait for the whole sub-round.
-function getPullableRRMatches(courtIdx) {
-  const busyTeamIdx = new Set();
-  state.currentMatches.forEach((x, i) => {
-    if (i === courtIdx || !x.rrMatch || x.done) return;
-    busyTeamIdx.add(x.teamIdxA);
-    busyTeamIdx.add(x.teamIdxB);
-  });
-  const results = [];
-  for (let ri = state.rrRoundIdx + 1; ri < state.rrRounds.length; ri++) {
-    state.rrRounds[ri].forEach((pair, pairIdx) => {
-      if (!busyTeamIdx.has(pair[0]) && !busyTeamIdx.has(pair[1]) && !rrPairBusyPlayers(pair, courtIdx).length) results.push({ roundIdx: ri, pairIdx, pair });
-    });
+  if (waiting.length) {
+    html += `<div class="rr-sec">รอเล่น <span class="tiny" style="font-weight:400;">เรียงตามลำดับที่จะได้ลง · กด ⤒ ให้คู่ไหนขึ้นก่อน</span></div>`;
+    html += waiting.map((w, k) => {
+      const busy = rrPairBusyCourts(w.pair, -1);
+      return `<div class="queue-row${busy.length ? ' rr-row-busy' : ''}">
+        <span class="list-idx">${k + 1}</span>
+        <span style="flex:1;min-width:0;">${rrPairHtml(w.pair, -1)}</span>
+        <span class="rr-order-btns">
+          <button class="rr-ord" title="ขึ้นก่อนสุด" aria-label="ขึ้นก่อนสุด" onclick="rrMoveWaiting(${k}, 'top')" ${k === 0 ? 'disabled' : ''}>⤒</button>
+          <button class="rr-ord" title="เลื่อนขึ้น" aria-label="เลื่อนขึ้น" onclick="rrMoveWaiting(${k}, 'up')" ${k === 0 ? 'disabled' : ''}>${icon('arrow-up')}</button>
+          <button class="rr-ord" title="เลื่อนลง" aria-label="เลื่อนลง" onclick="rrMoveWaiting(${k}, 'down')" ${k === waiting.length - 1 ? 'disabled' : ''}>${icon('arrow-down')}</button>
+        </span>
+      </div>`;
+    }).join('');
   }
-  return results;
-}
-
-function pullRRMatch(courtIdx, choiceIdx) {
-  const m = state.currentMatches[courtIdx];
-  if (!m || !m.done || !m.rrMatch) return;
-  const choice = getPullableRRMatches(courtIdx)[choiceIdx];
-  if (!choice) return;
-  state.rrRounds[choice.roundIdx].splice(choice.pairIdx, 1);
-  state.currentMatches[courtIdx] = makeRRMatchObj(courtIdx + 1, choice.pair, m.mode);
-  save();
-  renderMatchPage();
-}
-
-function toggleSwapPicker(courtIdx) {
-  if (expandedSwapCourts.has(courtIdx)) expandedSwapCourts.delete(courtIdx);
-  else expandedSwapCourts.add(courtIdx);
-  renderMatchPage();
-}
-
-function swapRRMatch(courtIdx, choiceIdx) {
-  const m = state.currentMatches[courtIdx];
-  if (!m || m.done || !m.rrMatch) return;
-  const options = getSwappableRRMatches(courtIdx);
-  const choice = options[choiceIdx];
-  if (!choice) return;
-
-  if (choice.source === 'queue') {
-    state.rrRoundQueue.splice(choice.queueIdx, 1);
-  } else {
-    state.rrRounds[choice.roundIdx].splice(choice.pairIdx, 1);
+  if (done.length) {
+    html += `<button class="rr-sec rr-sec-btn" onclick="toggleRRDone()">เล่นแล้ว ${done.length} คู่ ${rrShowDone ? '▲' : '▼'}</button>`;
+    if (rrShowDone) {
+      html += done.map(d => {
+        const win = d.winner;
+        const side = ti => `<span class="${win === ti ? 'rr-win' : (win !== undefined && win !== null ? 'muted' : '')}">${escHtml((state.rrTeams[ti] || []).map(getPlayerName).join(' & '))}${win === ti ? ' ' + icon('trophy', 'color:var(--gold)') : ''}</span>`;
+        return `<div class="queue-row">${icon('check-circle', 'color:var(--green, #2a9d5c)')}<span style="flex:1;">${side(d.pair[0])} <span class="muted">vs</span> ${side(d.pair[1])}</span></div>`;
+      }).join('');
+    }
   }
-
-  // Bump the not-yet-played original match to the back of this round's queue
-  state.rrRoundQueue.push([m.teamIdxA, m.teamIdxB]);
-
-  state.currentMatches[courtIdx] = makeRRMatchObj(courtIdx + 1, choice.pair, m.mode);
-  expandedSwapCourts.delete(courtIdx);
-  save();
-  renderMatchPage();
+  return html + `</div>`;
 }
 
 function nextRRRound() {
@@ -3462,8 +3944,9 @@ function nextRRRound() {
     state.rrRoundIdx++;
     if (state.rrRoundIdx >= state.rrRounds.length) { save(); renderMatchPage(); return; }
   } while (state.rrRounds[state.rrRoundIdx].length === 0);
+  // Order as shown in "ตารางคู่ทั้งหมด" (rounds were shuffled when the schedule was made)
   const nextRound = [...state.rrRounds[state.rrRoundIdx]];
-  shuffle(nextRound);
+  state.rrRounds[state.rrRoundIdx] = [];
   const mode = state.currentMatches[0] ? state.currentMatches[0].mode : state.mode;
   state.currentMatches.forEach((_, i) => {
     if (nextRound.length > 0) {
@@ -4324,6 +4807,11 @@ function doReset() {
   state.rrRoundQueue = [];
   state.rrDoneMatches = 0;
   state.rrTotalMatches = 0;
+  state.rrId = '';
+  state.rrNo = 0;
+  state.rrDay = '';
+  state.rrNext = null;
+  state.rrNextSkip = '';
   state.stockCount = keepStock;
   state.stockPricePerBox = keepPrice;
   state.matchHistory = keepMatchHistory;
@@ -4479,7 +4967,10 @@ function renderStockItems() {
     let badge = '';
     if (!it.count) badge = '<span class="si-badge out">หมด</span>';
     else if (it.count < it.perTube) badge = '<span class="si-badge low">เหลือไม่ถึงหลอด</span>';
-    const meta = [`หลอดละ ${it.perTube} ลูก`, it.pricePerTube ? `฿${fmtMoney(it.pricePerTube)}/หลอด` : ''].filter(Boolean).join(' · ');
+    const last = it.lastPricePerTube || 0;
+    const meta = [`หลอดละ ${it.perTube} ลูก`,
+      it.pricePerTube ? `ทุนเฉลี่ย ฿${fmtBall(it.pricePerTube)}/หลอด` : '',
+      last && Math.abs(last - it.pricePerTube) > 0.004 ? `ซื้อล่าสุด ฿${fmtBall(last)}` : ''].filter(Boolean).join(' · ');
     const cost = ballCost(it), sell = it.sellPerBall || 0;
     const priceLine = `<div class="si-price">
         ${cost ? `<span>ทุน <b>฿${fmtBall(cost)}</b>/ลูก</span>` : ''}
@@ -4521,7 +5012,32 @@ function renderStockEntryForm() {
   const it = findStockItem(currentStockItemId);
   document.getElementById('si-entry-img').innerHTML = stockImgHtml(it);
   document.getElementById('si-entry-count').textContent = `คงเหลือ ${tubeBreakdown(it.count, it.perTube)} · หลอดละ ${it.perTube} ลูก`;
+  // Prefill the last purchase price once per product (so a half-typed price isn't wiped on re-render)
+  if (stockPriceFor !== it.id) {
+    const last = it.lastPricePerTube || it.pricePerTube || 0;
+    document.getElementById('si-price').value = last ? Math.round(last * 100) / 100 : '';
+    document.getElementById('si-price-unit').value = 'tube';
+    stockPriceFor = it.id;
+  }
   setStockEntryType(stockEntryType);
+}
+let stockPriceFor = null;
+
+// Price per tube of this receipt from the form; null = left blank (price unknown)
+function stockEntryTubePrice(it, n) {
+  const raw = document.getElementById('si-price').value.trim();
+  if (raw === '') return null;
+  const v = Math.max(0, parseFloat(raw) || 0);
+  if (document.getElementById('si-price-unit').value === 'total') return n ? v / n * it.perTube : null;
+  return v;
+}
+
+// Weighted-average cost per tube after receiving n balls bought at `price` per tube.
+// e.g. 10 tubes left at ฿800 + 10 new tubes at ฿790 → ฿795 per tube.
+function avgTubeCostAfter(it, n, price) {
+  if (price == null || !n) return it.pricePerTube || 0;
+  if (!(it.pricePerTube > 0) || !it.count) return price;
+  return (it.count * it.pricePerTube + n * price) / (it.count + n);
 }
 
 function selectStockEntryItem(id) {
@@ -4533,6 +5049,7 @@ function setStockEntryType(t) {
   stockEntryType = t;
   document.getElementById('entry-in').className = 'seg-btn' + (t === 'in' ? ' active-green' : '');
   document.getElementById('entry-out').className = 'seg-btn' + (t === 'out' ? ' active-red' : '');
+  document.getElementById('si-price-group').style.display = t === 'in' ? '' : 'none';
   updateStockEntryPreview();
 }
 
@@ -4547,11 +5064,36 @@ function updateStockEntryPreview() {
   const el = document.getElementById('si-preview');
   if (!it) return;
   const n = stockEntryQty(it);
+  if (stockEntryType === 'in') updateStockPricePreview(it, n);
   if (!n) { el.textContent = `1 หลอด = ${it.perTube} ลูก`; return; }
   const after = stockEntryType === 'in' ? it.count + n : it.count - n;
   el.innerHTML = after < 0
     ? `<span style="color:var(--red);">มีแค่ ${it.count} ลูก เบิกได้ไม่เกินนี้</span>`
     : `รวม ${n} ลูก → คงเหลือ <b style="color:var(--text);">${after} ลูก</b> (${tubeBreakdown(after, it.perTube)})`;
+}
+
+function updateStockPricePreview(it, n) {
+  const el = document.getElementById('si-price-preview');
+  const unitTotal = document.getElementById('si-price-unit').value === 'total';
+  const blank = document.getElementById('si-price').value.trim() === '';
+  const avg = it.pricePerTube || 0;
+  if (blank) {
+    el.textContent = avg
+      ? `ไม่ใส่ราคา = คิดทุนเท่าเดิม (เฉลี่ย ฿${fmtBall(avg)}/หลอด)`
+      : 'ไม่ใส่ราคา = ยังไม่คิดต้นทุนของล็อตนี้';
+    return;
+  }
+  if (!n) { el.textContent = unitTotal ? 'กรอกจำนวนก่อน ระบบจะหารเป็นราคาต่อหลอดให้' : ''; return; }
+  const price = stockEntryTubePrice(it, n);
+  const total = price * n / it.perTube;
+  const next = avgTubeCostAfter(it, n, price);
+  const parts = [unitTotal ? `= หลอดละ ฿${fmtBall(price)}` : `รวม ฿${fmtBall(total)}`];
+  if (it.count && avg && Math.abs(next - price) > 0.004) {
+    parts.push(`ทุนเฉลี่ยใหม่ <b style="color:var(--text);">฿${fmtBall(next)}/หลอด</b> (เดิม ฿${fmtBall(avg)})`);
+  } else {
+    parts.push(`ทุน ฿${fmtBall(next / it.perTube)}/ลูก`);
+  }
+  el.innerHTML = parts.join(' · ');
 }
 
 function submitStockEntry() {
@@ -4561,12 +5103,23 @@ function submitStockEntry() {
   if (!n) { notify('กรุณากรอกจำนวนหลอดหรือจำนวนลูก'); return; }
   if (stockEntryType === 'out' && n > it.count) { notify(`${it.name} มีแค่ ${it.count} ลูก`); return; }
   const note = document.getElementById('stock-entry-note').value.trim();
-  changeItemStock(it, stockEntryType === 'in' ? n : -n, note || (stockEntryType === 'in' ? 'รับเข้าสต๊อก' : 'ใช้ในการเล่น'));
+  const isIn = stockEntryType === 'in';
+  const price = isIn ? stockEntryTubePrice(it, n) : null;
+  const avgAfter = isIn ? avgTubeCostAfter(it, n, price) : 0;
+  changeItemStock(it, isIn ? n : -n, note || (isIn ? 'รับเข้าสต๊อก' : 'ใช้ในการเล่น'));
+  if (isIn && price != null) {
+    const rec = state.stockHistory[0];
+    rec.pricePerTube = price;
+    rec.cost = price * n / it.perTube;
+    it.pricePerTube = avgAfter;
+    it.lastPricePerTube = price;
+  }
   save();
   ['si-tubes', 'si-balls', 'stock-entry-note'].forEach(id => { document.getElementById(id).value = ''; });
+  stockPriceFor = null; // re-fill with the price just used
   renderStockPage();
   document.getElementById('si-preview').innerHTML =
-    `<span style="color:var(--green);font-weight:600;">✓ บันทึกแล้ว: ${stockEntryType === 'in' ? 'รับเข้า' : 'เบิกออก'} ${n} ลูก · ${escHtml(it.name)} เหลือ ${it.count} ลูก</span>`;
+    `<span style="color:var(--green);font-weight:600;">✓ บันทึกแล้ว: ${isIn ? 'รับเข้า' : 'เบิกออก'} ${n} ลูก · ${escHtml(it.name)} เหลือ ${it.count} ลูก${isIn && price != null ? ` · ทุนเฉลี่ย ฿${fmtBall(it.pricePerTube)}/หลอด` : ''}</span>`;
 }
 
 // ---------- Product add / edit ----------
@@ -4579,7 +5132,11 @@ function openProductModal(id) {
   document.getElementById('product-modal-title').textContent = it ? 'แก้ไขข้อมูลสินค้า' : 'เพิ่มสินค้า';
   document.getElementById('input-brand-name').value = it ? it.name : '';
   document.getElementById('input-product-pertube').value = it ? it.perTube : 12;
-  document.getElementById('input-product-price').value = it && it.pricePerTube ? it.pricePerTube : '';
+  document.getElementById('input-product-price').value = it && it.pricePerTube ? Math.round(it.pricePerTube * 100) / 100 : '';
+  // Once a product exists its cost is the weighted average of every receipt with a price
+  document.getElementById('product-price-label').innerHTML = it
+    ? 'ต้นทุนเฉลี่ยต่อหลอด <small>(อัปเดตเองตอนรับเข้า)</small>'
+    : 'ราคาซื้อต่อหลอด';
   document.getElementById('input-product-sell').value = it && it.sellPerBall ? it.sellPerBall : '';
   updateProductPricePreview();
   document.getElementById('input-product-tubes').value = '';
@@ -4666,13 +5223,18 @@ function saveProduct() {
   const existing = editingProductId ? findStockItem(editingProductId) : null;
   if (existing) {
     Object.assign(existing, { name, perTube, pricePerTube: price, sellPerBall: sell, photo: pendingBrandPhoto });
+    stockPriceFor = null;
   } else {
-    const it = { id: genId('si'), name, photo: pendingBrandPhoto, perTube, pricePerTube: price, sellPerBall: sell, count: 0 };
+    const it = { id: genId('si'), name, photo: pendingBrandPhoto, perTube, pricePerTube: price, lastPricePerTube: price, sellPerBall: sell, count: 0 };
     state.stockItems.push(it);
     currentStockItemId = it.id; // ready to receive/use right away in the form
     const tubes = Math.max(0, parseInt(document.getElementById('input-product-tubes').value) || 0);
     const balls = Math.max(0, parseInt(document.getElementById('input-product-balls').value) || 0);
-    if (tubes * perTube + balls) changeItemStock(it, tubes * perTube + balls, 'ยอดเริ่มต้น');
+    const n = tubes * perTube + balls;
+    if (n && changeItemStock(it, n, 'ยอดเริ่มต้น') && price) {
+      state.stockHistory[0].pricePerTube = price;
+      state.stockHistory[0].cost = price * n / perTube;
+    }
   }
   syncStockTotal();
   save();
@@ -4855,7 +5417,7 @@ function renderStockHistory() {
     return `<div class="mv-row">
       <span class="mv-ico ${cls}">${icon(isIn ? 'plus' : 'minus')}</span>
       <span class="mv-amt ${cls}">${isIn ? '+' : '-'}${r.amount}</span>
-      <div class="mv-main"><b>${isIn ? 'รับเข้า' : 'เบิกออก'}${r.itemName ? ` · ${escHtml(r.itemName)}` : ''}</b><span>${escHtml(r.note)}</span></div>
+      <div class="mv-main"><b>${isIn ? 'รับเข้า' : 'เบิกออก'}${r.itemName ? ` · ${escHtml(r.itemName)}` : ''}</b><span>${escHtml(r.note)}</span>${isIn && r.pricePerTube != null ? `<span class="mv-price">฿${fmtBall(r.pricePerTube)}/หลอด · รวม ฿${fmtBall(r.cost)}</span>` : ''}</div>
       <div class="mv-date">${thaiDate(r.date)} ${hhmm(new Date(r.date))}<br>คงเหลือ ${r.balanceAfter}</div>
     </div>`;
   }).join('');
@@ -5423,6 +5985,9 @@ const ICONS = {
   crown: '<path d="m2 6 4 11h12l4-11-6 5-4-7-4 7-6-5z"/><path d="M6 21h12"/>',
   undo: '<path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/>',
   stop: '<rect x="5" y="5" width="14" height="14" rx="2"/>',
+  list: '<path d="M8 6h13"/><path d="M8 12h13"/><path d="M8 18h13"/><path d="M3 6h.01"/><path d="M3 12h.01"/><path d="M3 18h.01"/>',
+  'arrow-up': '<path d="m5 12 7-7 7 7"/><path d="M12 19V5"/>',
+  'arrow-down': '<path d="M12 5v14"/><path d="m19 12-7 7-7-7"/>',
 };
 
 function icon(name, style) {
@@ -5831,13 +6396,27 @@ function swapRRPlayers(a, b) {
   const tb = state.rrTeams.findIndex(t => t.includes(b));
   if (ta < 0 || tb < 0 || ta === tb) return false;
   if (isLockedTeam(state.rrTeams[ta]) || isLockedTeam(state.rrTeams[tb])) { notify('ทีมนี้ล็อกคู่ไว้ แลกคู่ไม่ได้\nปลดล็อกได้ที่หน้าผู้เล่น'); return false; }
+  // Courts still in play: on the two teams' own courts the two players trade places
+  // (so nobody ends up twice on one court, and substitutes stay put). Other courts
+  // and finished courts are left as they are.
+  const swapOne = x => (x === a ? b : x === b ? a : x);
+  const next = state.currentMatches.map(m => {
+    if (rrGenOf(m) !== 'cur' || m.done) return m.teams;
+    const ours = [m.teamIdxA, m.teamIdxB].some(ti => ti === ta || ti === tb);
+    return ours ? m.teams.map(side => side.map(swapOne)) : m.teams;
+  });
+  // Don't let the swap put someone on two unfinished courts at once
+  // (e.g. one of them is filling in on another court right now)
+  for (const id of [a, b]) {
+    const courts = state.currentMatches.filter((m, i) => !m.done && [...next[i][0], ...next[i][1]].includes(id)).map(m => m.court);
+    if (courts.length > 1) {
+      notify(`${getPlayerName(id)} จะต้องลงสนาม ${courts.join(' และ ')} พร้อมกัน\nรอให้สนามที่เล่นอยู่จบก่อน แล้วค่อยแลกคู่`);
+      return false;
+    }
+  }
   state.rrTeams[ta] = state.rrTeams[ta].map(x => (x === a ? b : x));
   state.rrTeams[tb] = state.rrTeams[tb].map(x => (x === b ? a : x));
-  // Courts still in play take the new teams; finished courts keep what was played
-  state.currentMatches.forEach(m => {
-    if (!m.rrMatch || m.done) return;
-    m.teams = [[...state.rrTeams[m.teamIdxA]], [...state.rrTeams[m.teamIdxB]]];
-  });
+  state.currentMatches.forEach((m, i) => { m.teams = next[i]; });
   save();
   renderMatchPage();
   return true;
@@ -5848,9 +6427,29 @@ function swapRRPlayers(a, b) {
 // Bump with every update:  major.minor.patch
 //   patch (2.1.0 → 2.1.1) small fix or tweak · minor (2.1 → 2.2) new feature · major = big rework
 // Add a line to CHANGELOG at the same time (newest first).
-const APP_VERSION = '2.2.0';
-const APP_BUILD_DATE = '2026-11-29';
+const APP_VERSION = '2.5.0';
+const APP_BUILD_DATE = '2026-12-08';
 const CHANGELOG = [
+  { v: '2.5.0', d: '2026-12-08', items: [
+    'สต๊อก: รับเข้าลูกแบดใส่ราคาที่ซื้อครั้งนั้นได้ (ต่อหลอด หรือรวมทั้งบิล) · เติมราคาล่าสุดไว้ให้',
+    'ต้นทุนคิดเป็นราคาเฉลี่ยตามจำนวนที่มี เช่น เหลือ 10 หลอดทุน 800 + ซื้อใหม่ 10 หลอด 790 → ทุนเฉลี่ย 795',
+    'การ์ดสินค้าแสดงทุนเฉลี่ยและราคาซื้อล่าสุด · ประวัติรับเข้าแสดงราคาต่อหลอดและยอดรวมของแต่ละรอบ',
+  ] },  { v: '2.4.0', d: '2026-12-08', items: [
+    'Round Robin ใกล้จบแล้วมีสนามว่าง: สนามนั้นถามว่าจะสุ่ม RR รอบถัดไปมารอไหม · กด "ไม่ต้อง" ก็รอรอบนี้จบตามปกติ',
+    'RR รอบถัดไปที่สุ่มรอไว้ แยกตารางสแตนบายของตัวเอง บอกคู่ที่พร้อมลงได้ทันที · หัวสนามติดป้าย RR 1 / RR 2',
+    'ไม่ดึงคนที่ยังเล่นอยู่ หรือยังมีแมทช์ RR รอบเดิมค้าง · ถ้าต้องรอจริงจะขึ้นเตือนว่ารอสนามไหน',
+    'RR รอบเดิมจบเมื่อไหร่ ต่อรอบถัดไปให้ทันที (แมทช์ที่เล่นไปแล้วนับต่อ) · สุ่มทีมใหม่หรือยกเลิกได้ก่อนเริ่มแมทช์แรก',
+  ] },
+  { v: '2.3.1', d: '2026-12-08', items: [
+    'สุ่มทีม Round Robin เลี่ยงคู่ที่เพิ่งเล่นด้วยกัน (รวม RR รอบก่อน และคู่ที่แลก/เปลี่ยนตัวลงเล่นจริง) โดยทีมยังสูสีใกล้เคียงเดิม',
+    'กดสุ่มใหม่ในโหมด Round Robin ได้ทีมชุดใหม่จริง',
+  ] },
+  { v: '2.3.0', d: '2026-12-07', items: [
+    'Round Robin: เลือกคู่ลงสนามได้ทุกคู่ที่ยังไม่ได้เล่น ในหน้าต่างเดียว (ไม่ต้องรอถึงรอบย่อย)',
+    'คู่ที่มีคนยังเล่นอยู่ ไฮไลต์ชื่อทีมพร้อมบอกเลขสนาม · ยังเลือกได้ (ถามยืนยันก่อน)',
+    'ตารางคู่ทั้งหมด: กำลังเล่น / รอเล่น / เล่นแล้ว (บอกผู้ชนะ) · จัดลำดับคู่ที่จะได้ลงก่อนได้',
+    'แก้: แลกคู่ระหว่างแข่ง ทำให้คนที่เปลี่ยนตัวลงในสนามอื่นหายไป หรือมีชื่อซ้ำ 2 ครั้งในสนามเดียว',
+  ]},
   { v: '2.2.0', d: '2026-11-29', items: [
     'เกณฑ์ติดอันดับใหม่: นับทั้งจำนวนวันที่มาเล่นและจำนวนเกม (เดือน 2 วัน/10 เกม · ปี 6 วัน/30 เกม · ตลอดกาล 3 วัน/15 เกม)',
     'ผู้เล่นประจำเดือน 2 วัน/10 เกม · ประจำปี 6 วัน/30 เกม',
