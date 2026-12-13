@@ -1,8 +1,8 @@
 <!DOCTYPE html>
-<!-- Badminton Match · v2.5.0 · 2026-12-08 -->
+<!-- Badminton Match · v2.6.0 · 2026-12-13 -->
 <html lang="th">
 <head>
-<meta name="app-version" content="2.5.0">
+<meta name="app-version" content="2.6.0">
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#ffffff">
@@ -549,8 +549,8 @@
   .stock-tab.active { background: var(--lime); font-weight: 700; }
   .stock-tab-content { display: none; }
   .stock-tab-content.active { display: block; }
-  .stock-grid { display: grid; grid-template-columns: 1fr; gap: 12px; margin-bottom: 14px; }
-  @media (min-width: 520px) { .stock-grid { grid-template-columns: 1fr 1fr; } }
+  .stock-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; margin-bottom: 14px; }
+  @media (min-width: 520px) { .stock-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
   .stock-item { display: flex; flex-direction: column; gap: 10px; border: 1px solid var(--border); border-radius: 14px; padding: 14px; background: var(--surface); box-shadow: var(--shadow); }
   .stock-item.empty { background: var(--surface2); }
   .si-top { display: flex; gap: 12px; align-items: center; }
@@ -1088,6 +1088,8 @@
   .rules-link .ic { font-size: 15px; }
   .new-tag { font-size: 10px; font-weight: 700; background: var(--lime); color: var(--text); border-radius: 6px; padding: 2px 5px; }
   #modal-rank-rules .modal { max-height: 88vh; overflow-y: auto; }
+  .hist-delete-btn { display: flex; align-items: center; justify-content: center; gap: 6px; margin: 14px auto 0; color: var(--red); font-size: 13px; }
+  .hist-delete-btn .ic { font-size: 15px; }
 </style>
 </head>
 <body>
@@ -6230,7 +6232,8 @@ function renderEditHistory(id) {
     <div class="modal-btns">
       <button class="btn btn-outline" onclick="closeModal('modal-edit-history')">ยกเลิก</button>
       <button class="btn btn-lime" onclick="saveHistoryEdit('${id}')">บันทึกการแก้ไข</button>
-    </div>`;
+    </div>
+    <button class="link-btn hist-delete-btn" onclick="deleteHistoryMatch('${id}')">${icon('trash')}ลบแมทช์นี้ออกจากประวัติ</button>`;
 }
 
 function setHistorySeat(id, t, k, pid) {
@@ -6299,6 +6302,53 @@ function saveHistoryEdit(id) {
 }
 
 
+
+
+// Delete a game from history, as if it was never played (e.g. one recorded while testing).
+// Wins/losses, streaks, rankings, ELO, partners/nemeses and play counts all drop it.
+async function deleteHistoryMatch(id) {
+  const h = state.matchHistory.find(x => x.id === id);
+  if (!h) return;
+  const nameOf = pid => (state.players.find(p => p.id === pid) || {}).name || (h.names && h.names[pid]) || getPlayerName(pid);
+  const when = h.date ? new Date(h.date).toLocaleString('th-TH', { day: 'numeric', month: 'short', year: '2-digit', hour: '2-digit', minute: '2-digit' }) : '';
+  const vs = h.teams.map(t => t.map(nameOf).join(' & ')).join('  vs  ');
+  if (!(await askConfirm(`ลบแมทช์นี้ออกจากประวัติ?\n${when}${h.court ? ` · สนาม ${h.court}` : ''}\n${vs}\n\nผลชนะ/แพ้ สถิติ และอันดับของทุกคนในแมทช์นี้จะถูกหักออก · ลบแล้วกู้คืนไม่ได้`, { okText: 'ลบแมทช์', danger: true }))) return;
+
+  const ids = [...h.teams[0], ...h.teams[1]];
+  applyResultToStats(h.teams, h.winner, -1);
+  if (h.date && toDateInput(new Date(h.date)) === state.playDay && state.playCount) {
+    ids.forEach(x => { if (state.playCount[x]) state.playCount[x]--; });
+  }
+  state.pairHistory = (state.pairHistory || []).filter(x => x.matchId !== h.matchId);
+  state.teammateHistory = (state.teammateHistory || []).filter(x => x.matchId !== h.matchId);
+  state.matchHistory = state.matchHistory.filter(x => x.id !== id);
+  refreshStreaks(ids);
+
+  // A Round Robin game: the pairing goes back to wait so it can be played again
+  if (h.rrPair && h.winner) {
+    if (h.rrId && state.rrNext && h.rrId === state.rrNext.id) {
+      state.rrNext.done = Math.max(0, (state.rrNext.done || 0) - 1);
+      (state.rrNext.rounds[0] || (state.rrNext.rounds[0] = [])).push([...h.rrPair]);
+    } else if (h.rrId && h.rrId === state.rrId && state.rrTotalMatches) {
+      state.rrDoneMatches = Math.max(0, state.rrDoneMatches - 1);
+      state.rrRoundQueue.push([...h.rrPair]);
+      state.rrActive = state.rrDoneMatches < state.rrTotalMatches;
+    }
+  }
+  // Still shown on a court? That court goes back to "playing"
+  state.currentMatches.forEach(m => {
+    if (m._undo && m._undo.histId === id) { m.done = false; m.winner = null; delete m._undo; }
+  });
+  // Month / year titles: let them be worked out again without this game
+  if (h.date && state.titles) {
+    ['m:' + rankPeriodKey('month', h.date), 'y:' + rankPeriodKey('year', h.date)].forEach(k => { if (state.titles[k]) state.titles[k].final = false; });
+  }
+  editHistoryTeams = null;
+  save();
+  closeModal('modal-edit-history');
+  renderStatsHistory();
+  notify('ลบแมทช์ออกจากประวัติแล้ว');
+}
 
 // =================== RANKING RULES (shown in the app and on the shared ranking page) ===================
 function openRankRules() {
@@ -6427,9 +6477,14 @@ function swapRRPlayers(a, b) {
 // Bump with every update:  major.minor.patch
 //   patch (2.1.0 → 2.1.1) small fix or tweak · minor (2.1 → 2.2) new feature · major = big rework
 // Add a line to CHANGELOG at the same time (newest first).
-const APP_VERSION = '2.5.0';
-const APP_BUILD_DATE = '2026-12-08';
+const APP_VERSION = '2.6.0';
+const APP_BUILD_DATE = '2026-12-13';
 const CHANGELOG = [
+  { v: '2.6.0', d: '2026-12-13', items: [
+    'ลบแมทช์ออกจากประวัติได้ (ประวัติการแข่งขัน › แก้ไขผล › ลบแมทช์นี้) · สถิติ อันดับ ELO คู่หู/คู่ปรับ หักออกให้',
+    'ลบแมทช์ Round Robin: คู่นั้นกลับไปรอเล่นใหม่ · ลบแมทช์ที่ยังโชว์บนสนาม: สนามนั้นกลับเป็นกำลังแข่ง',
+    'แก้: การ์ดสินค้าในหน้าสต๊อกล้นจอบนมือถือจอเล็ก (320px)',
+  ] },
   { v: '2.5.0', d: '2026-12-08', items: [
     'สต๊อก: รับเข้าลูกแบดใส่ราคาที่ซื้อครั้งนั้นได้ (ต่อหลอด หรือรวมทั้งบิล) · เติมราคาล่าสุดไว้ให้',
     'ต้นทุนคิดเป็นราคาเฉลี่ยตามจำนวนที่มี เช่น เหลือ 10 หลอดทุน 800 + ซื้อใหม่ 10 หลอด 790 → ทุนเฉลี่ย 795',
